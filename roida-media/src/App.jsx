@@ -27,8 +27,9 @@ import {
 // --- IMAGE IMPORTS ---
 // --------------------------------------------------------------------------
 // INSTRUCTIONS FOR LOCAL USE:
-// 1. Uncomment the line below to use your real logo from the assets folder.
-// 2. Delete the 'const logoImg = ...' line below it.
+// 1. Ensure 'RoidaPrimarylogo.png' is inside 'src/assets/' folder on your PC.
+// 2. Uncomment the 'import' line below.
+// 3. Delete or comment out the 'const logoImg = ...' placeholder line.
 // --------------------------------------------------------------------------
 
 // import logoImg from './assets/RoidaPrimarylogo.png'; 
@@ -767,6 +768,11 @@ function AiChatPage() {
     }
   };
 
+  // --- OPTIMIZED CHAT WINDOW CSS ---
+  // 1. h-[calc(100vh-6rem)]: Calculates height by subtracting Navbar height (6rem/96px) from Viewport Height (100vh).
+  //    This creates a perfect fit without body scrolling.
+  // 2. max-w-6xl: Makes the chat wider on large screens.
+  // 3. pt-4: Removed excessive top padding since the container is now sized correctly below the nav.
   return (
     <div className="pt-4 pb-4 px-4 sm:px-6 h-[calc(100vh-6rem)] flex flex-col animate-in fade-in duration-700">
       <div className="max-w-6xl mx-auto w-full flex-grow flex flex-col h-full">
