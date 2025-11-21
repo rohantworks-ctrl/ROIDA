@@ -19,8 +19,23 @@ import {
   Zap,
   User,
   TrendingUp,
-  CheckCircle
+  CheckCircle,
+  Phone,
+  Loader
 } from 'lucide-react';
+
+// --- IMAGE IMPORTS ---
+// --------------------------------------------------------------------------
+// INSTRUCTIONS FOR LOCAL USE:
+// 1. Uncomment the line below to use your real logo from the assets folder.
+// 2. Delete the 'const logoImg = ...' line below it.
+// --------------------------------------------------------------------------
+
+// import logoImg from './assets/RoidaPrimarylogo.png'; 
+const logoImg = "https://placehold.co/200x80/202020/71CAC2?text=ROIDA+LOGO"; // Placeholder for preview
+
+// --- CONFIG ---
+const API_KEY = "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"; // Your Perplexity API Key
 
 // --- CUSTOM HOOK FOR SCROLL REVEALS ---
 const useReveal = () => {
@@ -153,11 +168,15 @@ export default function App() {
       <nav className="sticky top-0 z-50 w-full glass-panel transition-all duration-300">
         <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
           <div 
-            className="flex items-center gap-2 cursor-pointer group" 
+            className="flex items-center gap-3 cursor-pointer group" 
             onClick={() => setCurrentPage('home')}
           >
-            <div className="w-10 h-10 bg-white group-hover:bg-[#71CAC2] transition-colors rounded-sm flex items-center justify-center text-[#202020] font-bold font-montserrat text-xl shadow-lg duration-300">R</div>
-            <span className="font-montserrat font-bold text-2xl tracking-tight group-hover:tracking-widest transition-all duration-500">ROIDA<span className="text-[#71CAC2]">MEDIA</span></span>
+            {/* LOGO IMAGE */}
+            <img 
+              src={logoImg} 
+              alt="Roida Media Logo" 
+              className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+            />
           </div>
 
           <div className="hidden lg:flex items-center gap-8">
@@ -216,47 +235,54 @@ export default function App() {
         {renderPage()}
       </main>
 
-      <footer className="bg-[#151515] border-t border-white/10 pt-20 pb-10">
-        <Reveal>
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-              <div className="col-span-1 md:col-span-2">
-                <div className="flex items-center gap-2 mb-6">
-                  <span className="font-montserrat font-bold text-2xl">ROIDA<span className="text-[#71CAC2]">MEDIA</span></span>
+      {currentPage !== 'roida-ai' && (
+        <footer className="bg-[#151515] border-t border-white/10 pt-20 pb-10">
+          <Reveal>
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div className="col-span-1 md:col-span-2">
+                  {/* UPDATED FOOTER LOGO */}
+                  <div className="flex items-center gap-2 mb-6">
+                    <img 
+                      src={logoImg} 
+                      alt="Roida Media Logo" 
+                      className="h-12 w-auto object-contain"
+                    />
+                  </div>
+                  <p className="text-gray-400 leading-relaxed max-w-md mb-6">
+                    Inspired by luxury, driven by purpose. We help brands grow with honesty, quality, and long-term partnership.
+                  </p>
+                  <div className="flex gap-4">
+                    <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Briefcase size={18} /></div>
+                    <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Globe size={18} /></div>
+                    <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Mail size={18} /></div>
+                  </div>
                 </div>
-                <p className="text-gray-400 leading-relaxed max-w-md mb-6">
-                  Inspired by luxury, driven by purpose. We help brands grow with honesty, quality, and long-term partnership.
-                </p>
-                <div className="flex gap-4">
-                  <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Briefcase size={18} /></div>
-                  <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Globe size={18} /></div>
-                  <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Mail size={18} /></div>
+                <div>
+                  <h4 className="font-montserrat font-bold text-white mb-6">Company</h4>
+                  <ul className="space-y-3 text-gray-400 text-sm">
+                    <li onClick={() => setCurrentPage('about')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Leadership</li>
+                    <li onClick={() => setCurrentPage('story')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Story</li>
+                    <li onClick={() => setCurrentPage('clients')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Partners</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-montserrat font-bold text-white mb-6">Services</h4>
+                  <ul className="space-y-3 text-gray-400 text-sm">
+                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Advanced Growth Systems</li>
+                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">AI Automation</li>
+                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Media Production</li>
+                  </ul>
                 </div>
               </div>
-              <div>
-                <h4 className="font-montserrat font-bold text-white mb-6">Company</h4>
-                <ul className="space-y-3 text-gray-400 text-sm">
-                  <li onClick={() => setCurrentPage('about')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Leadership</li>
-                  <li onClick={() => setCurrentPage('story')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Story</li>
-                  <li onClick={() => setCurrentPage('clients')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Partners</li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-montserrat font-bold text-white mb-6">Services</h4>
-                <ul className="space-y-3 text-gray-400 text-sm">
-                  <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Advanced Growth Systems</li>
-                  <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">AI Automation</li>
-                  <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Media Production</li>
-                </ul>
+              <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 font-montserrat">
+                <p>&copy; 2025 Roida Media. All Rights Reserved.</p>
+                <p className="mt-2 md:mt-0">Designed & Engineered in Pune, India.</p>
               </div>
             </div>
-            <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 font-montserrat">
-              <p>&copy; 2025 Roida Media. All Rights Reserved.</p>
-              <p className="mt-2 md:mt-0">Designed & Engineered in Pune, India.</p>
-            </div>
-          </div>
-        </Reveal>
-      </footer>
+          </Reveal>
+        </footer>
+      )}
     </div>
   );
 }
@@ -268,7 +294,6 @@ function HomePage({ navigate }) {
     <>
       {/* Hero Section */}
       <header className="relative py-24 md:py-36 px-6 overflow-hidden min-h-[90vh] flex items-center">
-        {/* Animated Gradient Background */}
         <div className="absolute top-[-20%] right-[-10%] w-[60vw] h-[60vw] bg-[#71CAC2] rounded-full blur-[150px] opacity-5 pointer-events-none animate-pulse" style={{ animationDuration: '8s' }}></div>
         
         <div className="max-w-7xl mx-auto relative z-10">
@@ -671,34 +696,93 @@ function ClientsPage() {
 
 function AiChatPage() {
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [chat, setChat] = useState([
     { type: 'bot', text: 'Hello. I am ROIDA AI, your intelligent branding and growth assistant. How can I help you scale today?' }
   ]);
+  
+  // REF for auto-scrolling
+  const chatContainerRef = useRef(null);
 
-  const handleSend = () => {
+  // AUTO-SCROLL EFFECT
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [chat, isLoading]);
+
+  const handleSend = async () => {
     if(!input.trim()) return;
-    const userMsg = { type: 'user', text: input };
-    setChat([...chat, userMsg]);
-    setInput('');
     
-    setTimeout(() => {
-      setChat(prev => [...prev, { type: 'bot', text: "I can analyze your current brand strategy, suggest ad copy, or outline a funnel optimization plan. (Demo Mode: This would connect to the Perplexity API for real-time insights.)" }]);
-    }, 1000);
+    // Add user message
+    const userMsg = { type: 'user', text: input };
+    const newChatHistory = [...chat, userMsg];
+    setChat(newChatHistory);
+    setInput('');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('https://api.perplexity.ai/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: "sonar",
+          messages: [
+            { role: "system", content: "You are ROIDA AI, a helpful assistant for branding, marketing, and business growth." },
+            // Filter out the welcome message so the conversation starts with the user
+            ...newChatHistory
+              .filter((msg, index) => !(index === 0 && msg.type === 'bot')) // Remove initial welcome message
+              .map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', content: m.text }))
+              // IMPORTANT: Auto-heal logic. If two messages have the same role in a row, remove the previous one.
+              // This fixes the 400 error if a previous API call failed and left two 'user' messages.
+              .filter((msg, index, arr) => {
+                 if (index === 0) return true;
+                 return msg.role !== arr[index - 1].role;
+              })
+          ]
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`API Error ${response.status}: ${errText}`);
+      }
+
+      const data = await response.json();
+      
+      if (data.choices && data.choices.length > 0) {
+        const botResponse = data.choices[0].message.content;
+        setChat(prev => [...prev, { type: 'bot', text: botResponse }]);
+      } else {
+        throw new Error("Invalid response format from API");
+      }
+    } catch (error) {
+      console.error("Error fetching AI response:", error);
+      setChat(prev => [...prev, { type: 'bot', text: "We hit some limit please contact team" }]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="py-10 px-6 h-[calc(100vh-100px)] flex flex-col animate-in fade-in duration-700">
-      <div className="max-w-5xl mx-auto w-full flex-grow flex flex-col">
-        <div className="text-center mb-8">
+    <div className="pt-4 pb-4 px-4 sm:px-6 h-[calc(100vh-6rem)] flex flex-col animate-in fade-in duration-700">
+      <div className="max-w-6xl mx-auto w-full flex-grow flex flex-col h-full">
+        <div className="text-center mb-4 sm:mb-6 shrink-0">
           <h1 className="font-montserrat font-bold text-3xl md:text-5xl mb-2">ROIDA AI</h1>
-          <p className="text-gray-400 text-sm tracking-wide">Powered by Perplexity API & Proprietary Growth Systems.</p>
+          <p className="text-gray-400 text-sm tracking-wide">Powered by Roida</p>
         </div>
 
-        {/* Chat Container */}
-        <div className="flex-grow bg-[#252525] rounded-t-xl border border-white/10 p-8 overflow-y-auto flex flex-col gap-6 shadow-2xl">
+        {/* Chat Container with min-h-0 for proper scrolling */}
+        <div 
+          ref={chatContainerRef}
+          className="flex-1 bg-[#252525] rounded-t-xl border border-white/10 p-4 sm:p-6 overflow-y-auto flex flex-col gap-4 sm:gap-6 shadow-2xl min-h-0"
+        >
            {chat.map((msg, i) => (
              <div key={i} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 duration-300`}>
-               <div className={`max-w-[85%] p-5 rounded-2xl text-sm leading-relaxed shadow-md ${
+               <div className={`max-w-[85%] p-4 sm:p-5 rounded-2xl text-sm leading-relaxed shadow-md ${
                  msg.type === 'user' 
                  ? 'bg-[#71CAC2] text-[#202020] font-medium rounded-tr-none' 
                  : 'bg-[#333] text-white border border-white/10 rounded-tl-none'
@@ -707,27 +791,37 @@ function AiChatPage() {
                </div>
              </div>
            ))}
+           {/* Loading Indicator */}
+           {isLoading && (
+             <div className="flex justify-start animate-in slide-in-from-bottom-2 duration-300">
+               <div className="bg-[#333] text-white border border-white/10 rounded-tl-none p-4 rounded-2xl flex items-center gap-2">
+                 <Loader className="animate-spin w-4 h-4 text-[#71CAC2]" />
+                 <span className="text-xs text-gray-400">Thinking...</span>
+               </div>
+             </div>
+           )}
         </div>
 
-        {/* Input Area */}
-        <div className="bg-[#1a1a1a] p-6 border border-t-0 border-white/10 rounded-b-xl flex gap-4 shadow-lg">
+        {/* Input Area - shrink-0 ensures it never gets squashed */}
+        <div className="bg-[#1a1a1a] p-4 border border-t-0 border-white/10 rounded-b-xl flex gap-3 shadow-lg shrink-0">
           <input 
             type="text" 
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Ask about branding, funnels, or automation..." 
-            className="flex-grow bg-[#2a2a2a] text-white px-6 py-4 rounded outline-none focus:ring-2 focus:ring-[#71CAC2] transition-shadow"
+            className="flex-grow bg-[#2a2a2a] text-white px-4 py-3 rounded outline-none focus:ring-2 focus:ring-[#71CAC2] transition-shadow"
+            disabled={isLoading}
           />
-          <button onClick={handleSend} className="bg-[#71CAC2] text-[#202020] p-4 rounded hover:bg-white transition-colors shadow-lg hover:shadow-[#71CAC2]/50">
-            <Send size={24} />
+          <button onClick={handleSend} disabled={isLoading} className="bg-[#71CAC2] text-[#202020] p-3 sm:p-4 rounded hover:bg-white transition-colors shadow-lg hover:shadow-[#71CAC2]/50 disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
+            <Send size={20} />
           </button>
         </div>
 
-        {/* Feature Pills */}
-        <div className="mt-8 flex flex-wrap gap-3 justify-center">
+        {/* Feature Pills - Scrollable on mobile, shrink-0 to keep size */}
+        <div className="mt-4 flex overflow-x-auto gap-3 justify-start sm:justify-center pb-2 no-scrollbar shrink-0">
           {['Brand Strategy', 'Ad Copy Gen', 'Funnel Diagnosis', 'Market Trends'].map((tag, i) => (
-            <span key={i} className="text-xs text-gray-500 bg-[#1a1a1a] px-4 py-2 rounded-full border border-white/5 hover:border-[#71CAC2] hover:text-[#71CAC2] transition-colors cursor-pointer">
+            <span key={i} onClick={() => { setInput(tag); }} className="text-xs text-gray-500 bg-[#1a1a1a] px-4 py-2 rounded-full border border-white/5 hover:border-[#71CAC2] hover:text-[#71CAC2] transition-colors cursor-pointer whitespace-nowrap">
               {tag}
             </span>
           ))}
@@ -760,11 +854,20 @@ function ContactPage() {
               </div>
               <div className="flex items-start gap-6 group">
                 <div className="w-14 h-14 rounded bg-[#2a2a2a] flex items-center justify-center flex-shrink-0 text-[#71CAC2] group-hover:bg-[#71CAC2] group-hover:text-[#202020] transition-colors duration-300">
+                  <Phone size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold font-montserrat text-xl mb-1">Phone</h4>
+                  <p className="text-gray-400">+91 8080261608</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-6 group">
+                <div className="w-14 h-14 rounded bg-[#2a2a2a] flex items-center justify-center flex-shrink-0 text-[#71CAC2] group-hover:bg-[#71CAC2] group-hover:text-[#202020] transition-colors duration-300">
                   <Mail size={24} />
                 </div>
                 <div>
                   <h4 className="font-bold font-montserrat text-xl mb-1">Email</h4>
-                  <p className="text-gray-400">contact@roidamedia.com</p>
+                  <p className="text-gray-400">enquiry@roida.in</p>
                 </div>
               </div>
               <div className="flex items-start gap-6 group">
