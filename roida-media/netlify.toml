@@ -1,0 +1,5 @@
+[build]
+  # This overrides the UI settings
+  # It tells Netlify: "Run the build command, then serve the 'dist' folder"
+  command = "npm run build"
+  publish = "dist"
