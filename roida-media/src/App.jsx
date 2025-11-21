@@ -32,8 +32,7 @@ import {
 // 3. Delete or comment out the 'const logoImg = ...' placeholder line.
 // --------------------------------------------------------------------------
 
-// import logoImg from './assets/RoidaPrimarylogo.png'; 
-const logoImg = "https://placehold.co/200x80/202020/71CAC2?text=ROIDA+LOGO"; // Placeholder for preview
+import logoImg from './assets/RoidaPrimarylogo.png';
 
 // --- CONFIG ---
 const API_KEY = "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"; // Your Perplexity API Key
