@@ -8,6 +8,7 @@ import {
   Play, 
   MessageSquare, 
   ChevronRight, 
+  ChevronLeft,
   Send,
   Shield,
   Briefcase,
@@ -21,21 +22,40 @@ import {
   TrendingUp,
   CheckCircle,
   Phone,
-  Loader
+  Loader,
+  Film,
+  Layers,
+  Image as ImageIcon,
+  ExternalLink, 
+  Palette,
+  Smartphone,
+  Map,
+  Bike,
+  Calendar,
+  Heart,
+  Armchair,
+  Scan,
+  Database, 
+  MessageCircle,
+  Camera,
+  Mic,
+  PenTool,
+  FileText,
+  Share2,
+  Linkedin
 } from 'lucide-react';
 
 // --- IMAGE IMPORTS ---
 // --------------------------------------------------------------------------
 // INSTRUCTIONS FOR LOCAL USE:
-// 1. Ensure 'RoidaPrimarylogo.png' is inside 'src/assets/' folder on your PC.
-// 2. Uncomment the 'import' line below.
-// 3. Delete or comment out the 'const logoImg = ...' placeholder line.
+// 1. Uncomment the line below to use your real logo from the assets folder.
+// 2. Delete the 'const logoImg = ...' line below it.
 // --------------------------------------------------------------------------
 
 import logoImg from './assets/RoidaPrimarylogo.png';
 
 // --- CONFIG ---
-const API_KEY = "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"; // Your Perplexity API Key
+const API_KEY = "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";
 
 // --- CUSTOM HOOK FOR SCROLL REVEALS ---
 const useReveal = () => {
@@ -129,6 +149,49 @@ const GlobalStyles = () => (
     .group:hover .hover-zoom-img {
       transform: scale(1.05);
     }
+    
+    /* Utility Animations for App Mockups */
+    @keyframes ride {
+      0% { transform: translateX(-20px); }
+      100% { transform: translateX(120px); }
+    }
+    .animate-ride {
+      animation: ride 4s linear infinite;
+    }
+    
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spin-slow 10s linear infinite;
+    }
+
+    @keyframes float-ar {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.05); }
+    }
+    .animate-float-ar {
+      animation: float-ar 3s ease-in-out infinite;
+    }
+
+    /* Automation Flow Animation */
+    @keyframes flow-line {
+      0% { width: 0; opacity: 0; left: 0; }
+      50% { opacity: 1; }
+      100% { width: 100%; opacity: 0; left: 0; }
+    }
+    .animate-flow {
+      animation: flow-line 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    
+    @keyframes ping-delay {
+      0% { transform: scale(1); opacity: 0.5; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .animate-ping-slow {
+      animation: ping-delay 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
@@ -140,6 +203,7 @@ const GlobalStyles = () => (
 // --- MAIN APP ---
 export default function App() {
   const [currentPage, setCurrentPage] = useState('home');
+  const [selectedService, setSelectedService] = useState(null); 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -147,16 +211,23 @@ export default function App() {
     setIsMobileMenuOpen(false);
   }, [currentPage]);
 
+  // Helper to open the hidden service details page
+  const viewService = (serviceData) => {
+    setSelectedService(serviceData);
+    setCurrentPage('service-details');
+  };
+
   const renderPage = () => {
     switch(currentPage) {
-      case 'home': return <HomePage navigate={setCurrentPage} />;
+      case 'home': return <HomePage navigate={setCurrentPage} viewService={viewService} />;
       case 'about': return <AboutPage />;
       case 'story': return <StoryPage />;
-      case 'work': return <WorkPage />;
+      case 'work': return <WorkPage viewService={viewService} navigate={setCurrentPage} />;
       case 'clients': return <ClientsPage />;
       case 'roida-ai': return <AiChatPage />;
       case 'contact': return <ContactPage />;
-      default: return <HomePage navigate={setCurrentPage} />;
+      case 'service-details': return <ServiceDetailsPage service={selectedService} onBack={() => setCurrentPage('work')} navigate={setCurrentPage} />;
+      default: return <HomePage navigate={setCurrentPage} viewService={viewService} />;
     }
   };
 
@@ -171,7 +242,6 @@ export default function App() {
             className="flex items-center gap-3 cursor-pointer group" 
             onClick={() => setCurrentPage('home')}
           >
-            {/* LOGO IMAGE */}
             <img 
               src={logoImg} 
               alt="Roida Media Logo" 
@@ -220,7 +290,10 @@ export default function App() {
             {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI', 'Contact'].map((item, idx) => (
               <button
                 key={item}
-                onClick={() => setCurrentPage(item.toLowerCase().replace(' ', '-'))}
+                onClick={() => {
+                    setCurrentPage(item.toLowerCase().replace(' ', '-'));
+                    setIsMobileMenuOpen(false);
+                }}
                 className="text-3xl font-montserrat font-bold text-left hover:text-[#71CAC2] transition-all transform hover:translate-x-4"
                 style={{ transitionDelay: `${idx * 50}ms` }}
               >
@@ -235,13 +308,13 @@ export default function App() {
         {renderPage()}
       </main>
 
+      {/* Footer (Visible on all pages except AI Chat) */}
       {currentPage !== 'roida-ai' && (
         <footer className="bg-[#151515] border-t border-white/10 pt-20 pb-10">
           <Reveal>
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
                 <div className="col-span-1 md:col-span-2">
-                  {/* UPDATED FOOTER LOGO */}
                   <div className="flex items-center gap-2 mb-6">
                     <img 
                       src={logoImg} 
@@ -287,9 +360,380 @@ export default function App() {
   );
 }
 
+// --- SERVICE DETAILS PAGE ---
+function ServiceDetailsPage({ service, onBack, navigate }) {
+  if (!service) return null;
+
+  const isMarketing = service.title === "Marketing & Ads";
+  const isBranding = service.title === "Branding & Design";
+  const isAppDev = service.title === "Web & App Dev";
+  const isAutomation = service.title === "Business Automation"; 
+  const isMedia = service.title === "Media Production";
+  const isContent = service.title === "Content Creation";
+
+  // --- DYNAMIC CONTENT DATA ---
+
+  // Marketing Campaigns
+  const marketingCampaigns = [
+    { title: "Email Drip Campaign", img: "https://placehold.co/600x400/202020/ffffff?text=High-Converting+Email+Sequence" },
+    { title: "Social Media Creative", img: "https://placehold.co/600x400/71CAC2/202020?text=Vertical+Video+Ad+Creative" },
+    { title: "Lead Generation Funnel", img: "https://placehold.co/600x400/333333/71CAC2?text=Landing+Page+Design" },
+    { title: "Performance Analytics", img: "https://placehold.co/600x400/1a1a1a/ffffff?text=Monthly+Growth+Report" }
+  ];
+
+  // Media Production Projects
+  const mediaProjects = [
+    { title: "Corporate Film", img: "https://placehold.co/600x400/1a1a1a/71CAC2?text=Corporate+Film" },
+    { title: "Product Commercial", img: "https://placehold.co/600x400/2a2a2a/ffffff?text=Product+Ad" },
+    { title: "Event Coverage", img: "https://placehold.co/600x400/333333/71CAC2?text=Event+Highlight" },
+    { title: "Drone Cinematography", img: "https://placehold.co/600x400/000000/ffffff?text=Drone+Shot" }
+  ];
+
+  // Content Creation Posts
+  const contentPosts = [
+    { type: "instagram", title: "Viral Reel", likes: "12.5K", icon: <Camera size={20} /> },
+    { type: "linkedin", title: "Thought Leadership", likes: "450", icon: <Briefcase size={20} /> },
+    { type: "twitter", title: "Thread Strategy", likes: "890", icon: <MessageCircle size={20} /> },
+    { type: "instagram", title: "Product Carousel", likes: "5.2K", icon: <ImageIcon size={20} /> }
+  ];
+
+  // App Dev Showcase Data
+  const placeholderVideo = "https://www.w3schools.com/html/mov_bbb.mp4"; 
+  const appProjects = [
+    { title: "Food Delivery App", video: placeholderVideo },
+    { title: "Period Tracking App", video: placeholderVideo },
+    { title: "Interior Design AR", video: placeholderVideo }
+  ];
+
+  // Branding Portfolio Link
+  const behanceLink = "https://www.behance.net/aishwaryajoshi1";
+
+  // Dynamic Features List based on Service Type
+  let featuresList = [
+    "Comprehensive Strategy Session",
+    "High-Fidelity Design & Assets",
+    "Development & Implementation",
+    "Quality Assurance & Testing",
+    "Launch Support & Optimization",
+    "Monthly Performance Reporting"
+  ];
+
+  if (isMedia) {
+    featuresList = ["Scriptwriting & Storyboarding", "4K Cinematography", "Drone & Aerial Footage", "Professional Video Editing", "Color Grading & Sound Design", "Multi-Format Delivery"];
+  } else if (isContent) {
+    featuresList = ["Content Strategy & Calendar", "Reels & Short-Form Video", "Copywriting for Blogs/Social", "Graphic Design for Posts", "Community Management", "Trend Analysis"];
+  } else if (isMarketing) {
+    featuresList = ["Audience Research & Targeting", "Ad Creative & Copy", "Campaign Setup & Management", "A/B Testing", "Conversion Rate Optimization", "Detailed ROI Reporting"];
+  } else if (isAutomation) {
+    featuresList = ["Workflow Audit", "CRM Integration", "Email Sequence Setup", "Chatbot Configuration", "Zapier/Make Automation", "System Maintenance"];
+  } else if (isAppDev) {
+    featuresList = ["UI/UX Design", "Frontend Development", "Backend Architecture", "API Integration", "Cross-Platform Testing", "App Store Deployment"];
+  } else if (isBranding) {
+    featuresList = ["Logo Design & Variations", "Color Palette & Typography", "Brand Guidelines Book", "Stationery Design", "Social Media Kit", "Brand Voice Strategy"];
+  }
+
+  return (
+    <div className="min-h-screen bg-[#202020] py-24 px-6 animate-in fade-in slide-in-from-bottom-10 duration-700">
+      <div className="max-w-6xl mx-auto">
+        {/* Back Button */}
+        <button 
+          onClick={onBack}
+          className="group flex items-center gap-2 text-gray-400 hover:text-[#71CAC2] transition-colors mb-12 font-bold text-sm tracking-widest uppercase"
+        >
+          <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" /> Back to Services
+        </button>
+
+        {/* Header Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#2a2a2a] border border-white/10 text-[#71CAC2] text-xs font-bold uppercase tracking-widest mb-6">
+              <Zap size={14} /> Service Detail
+            </div>
+            <h1 className="font-montserrat font-bold text-4xl md:text-6xl mb-6 text-white leading-tight">
+              {service.title}
+            </h1>
+            <p className="text-xl text-gray-300 leading-relaxed mb-8 border-l-4 border-[#71CAC2] pl-6">
+              {service.desc}
+            </p>
+            <div className="flex gap-4">
+              <button 
+                onClick={() => navigate('contact')}
+                className="bg-[#71CAC2] text-[#202020] px-8 py-4 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-all shadow-lg hover:-translate-y-1"
+              >
+                Get Started
+              </button>
+            </div>
+          </div>
+          
+          {/* CONDITIONAL MEDIA DISPLAY */}
+          {isBranding ? (
+            <div className="relative rounded-xl overflow-hidden border border-white/10 group shadow-2xl aspect-video bg-[#151515] flex flex-col items-center justify-center p-8 text-center">
+               <div className="w-full h-64 mb-6 overflow-hidden rounded bg-[#202020] flex items-center justify-center relative">
+                  <img 
+                    src="https://placehold.co/800x600/252525/71CAC2?text=Design+Portfolio+Preview\n(Aishwarya+Joshi)" 
+                    alt="Designer Portfolio Preview" 
+                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-500"
+                  />
+                  <Palette size={64} className="text-white relative z-10" />
+               </div>
+               <h3 className="text-2xl font-montserrat font-bold text-white mb-2">Explore Our Design Work</h3>
+               <p className="text-gray-400 mb-6 max-w-sm">Check out our designer's curated portfolio on Behance featuring brand identities, logos, and print media.</p>
+               <a 
+                 href={behanceLink} 
+                 target="_blank" 
+                 rel="noopener noreferrer"
+                 className="inline-flex items-center gap-2 bg-white text-[#202020] px-6 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors"
+               >
+                 View Full Portfolio <ExternalLink size={16} />
+               </a>
+            </div>
+          ) : isMedia ? (
+             // MEDIA PRODUCTION GALLERY
+             <div className="grid grid-cols-2 gap-4 h-full">
+                {mediaProjects.map((project, idx) => (
+                  <div key={idx} className="relative rounded-xl overflow-hidden border border-white/10 group shadow-lg aspect-video bg-[#1a1a1a]">
+                    <img src={project.img} alt={project.title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Play size={16} className="text-white fill-white ml-1" />
+                      </div>
+                    </div>
+                    <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-[10px] font-bold text-white uppercase tracking-wide">{project.title}</div>
+                  </div>
+                ))}
+             </div>
+          ) : isContent ? (
+             // CONTENT CREATION GRID
+             <div className="grid grid-cols-2 gap-4 h-full content-center">
+                {contentPosts.map((post, idx) => (
+                  <div key={idx} className="bg-[#2a2a2a] p-4 rounded-xl border border-white/5 hover:border-[#71CAC2]/50 transition-all group hover:-translate-y-1">
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="p-2 bg-[#333] rounded-full text-[#71CAC2]">{post.icon}</div>
+                      <Share2 size={14} className="text-gray-500" />
+                    </div>
+                    <h4 className="font-bold text-white text-sm mb-1">{post.title}</h4>
+                    <div className="text-xs text-gray-400">{post.likes} Engagements</div>
+                    <div className="mt-3 h-1 w-full bg-gray-700 rounded-full overflow-hidden">
+                      <div className="h-full bg-[#71CAC2] w-2/3"></div>
+                    </div>
+                  </div>
+                ))}
+             </div>
+          ) : isMarketing ? (
+            <div className="grid grid-cols-2 gap-4 h-full">
+              {marketingCampaigns.map((campaign, idx) => (
+                <div key={idx} className="relative rounded-xl overflow-hidden border border-white/10 group shadow-lg aspect-video bg-[#1a1a1a]">
+                  <img 
+                    src={campaign.img} 
+                    alt={campaign.title} 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end justify-center p-4">
+                    <span className="text-white font-bold text-center text-xs md:text-sm uppercase tracking-widest border-b border-[#71CAC2] pb-1">{campaign.title}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : isAppDev ? (
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 h-full items-center">
+              {/* APP DEV MOCKUPS (Same as before) */}
+              <div className="relative group flex flex-col items-center">
+                <div className="relative w-full aspect-[9/19] border-[4px] border-gray-800 rounded-2xl overflow-hidden bg-[#f0f0f0] shadow-2xl transform group-hover:-translate-y-2 transition-transform duration-500">
+                   <div className="bg-white p-2 flex items-center justify-between shadow-sm">
+                      <div className="w-4 h-4 bg-orange-500 rounded-full"></div>
+                      <span className="text-[6px] font-bold text-gray-600">TASTY EATS</span>
+                   </div>
+                   <div className="relative w-full h-3/4 bg-gray-200 overflow-hidden">
+                      <div className="absolute top-1/4 left-0 w-full h-1 bg-white"></div>
+                      <div className="absolute top-2/4 left-0 w-full h-1 bg-white"></div>
+                      <div className="absolute top-0 left-1/3 h-full w-1 bg-white"></div>
+                      <div className="absolute top-0 left-2/3 h-full w-1 bg-white"></div>
+                      <div className="absolute top-[22%] left-0 w-4 h-4 bg-orange-500 rounded-full flex items-center justify-center animate-ride z-10">
+                         <Bike size={10} className="text-white" />
+                      </div>
+                      <div className="absolute top-1/2 left-2/3 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center z-0">
+                         <MapPin size={10} className="text-white" />
+                      </div>
+                   </div>
+                   <div className="absolute bottom-0 w-full bg-white p-2 rounded-t-xl shadow-lg animate-pulse">
+                      <div className="h-1 w-8 bg-gray-300 rounded mx-auto mb-2"></div>
+                      <div className="flex items-center gap-2">
+                         <div className="w-6 h-6 bg-gray-200 rounded-full"></div>
+                         <div className="space-y-1">
+                           <div className="h-1 w-12 bg-gray-800 rounded"></div>
+                           <div className="h-1 w-8 bg-gray-400 rounded"></div>
+                         </div>
+                      </div>
+                   </div>
+                </div>
+                <span className="mt-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#71CAC2] text-center">Food Delivery</span>
+              </div>
+              <div className="relative group flex flex-col items-center">
+                <div className="relative w-full aspect-[9/19] border-[4px] border-gray-800 rounded-2xl overflow-hidden bg-pink-50 shadow-2xl transform group-hover:-translate-y-2 transition-transform duration-500">
+                   <div className="bg-white/50 p-2 flex justify-center shadow-sm">
+                      <span className="text-[6px] font-bold text-pink-400">FLOW TRACKER</span>
+                   </div>
+                   <div className="flex flex-col items-center justify-center h-3/4">
+                      <div className="w-16 h-16 rounded-full border-4 border-pink-200 flex items-center justify-center relative animate-spin-slow">
+                         <div className="w-12 h-12 rounded-full bg-pink-400 flex items-center justify-center text-white text-[8px] font-bold shadow-lg animate-pulse">Day 14</div>
+                         <div className="absolute -top-1 left-1/2 w-2 h-2 bg-pink-600 rounded-full"></div>
+                      </div>
+                      <div className="mt-4 flex gap-1">
+                         {[1,2,3].map(i => <div key={i} className="w-4 h-4 bg-white rounded-full shadow flex items-center justify-center"><Heart size={6} className="text-pink-300"/></div>)}
+                      </div>
+                   </div>
+                   <div className="absolute bottom-0 w-full p-2">
+                      <div className="w-full h-6 bg-pink-200 rounded-lg flex items-center justify-center text-[6px] text-pink-600 font-bold">Log Symptoms</div>
+                   </div>
+                </div>
+                <span className="mt-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#71CAC2] text-center">Period Tracker</span>
+              </div>
+              <div className="relative group flex flex-col items-center">
+                <div className="relative w-full aspect-[9/19] border-[4px] border-gray-800 rounded-2xl overflow-hidden bg-gray-900 shadow-2xl transform group-hover:-translate-y-2 transition-transform duration-500">
+                   <div className="w-full h-full bg-[url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=80')] bg-cover bg-center relative">
+                      <div className="absolute inset-0 bg-[linear-gradient(rgba(113,202,194,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(113,202,194,0.1)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/3 animate-float-ar">
+                         <Armchair size={32} className="text-white drop-shadow-2xl fill-[#71CAC2]/50" />
+                      </div>
+                      <div className="absolute inset-4 border-2 border-dashed border-white/50 rounded-lg flex items-center justify-center">
+                         <Scan size={16} className="text-white animate-pulse" />
+                      </div>
+                   </div>
+                   <div className="absolute bottom-4 left-0 w-full flex justify-center gap-2 px-2">
+                      <div className="w-6 h-6 bg-white rounded-full shadow-lg"></div>
+                      <div className="w-6 h-6 bg-[#71CAC2] rounded-full shadow-lg border-2 border-white"></div>
+                      <div className="w-6 h-6 bg-gray-800 rounded-full shadow-lg border-2 border-white/20"></div>
+                   </div>
+                </div>
+                <span className="mt-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#71CAC2] text-center">Interior AR</span>
+              </div>
+            </div>
+          ) : isAutomation ? (
+             <div className="relative rounded-xl overflow-hidden border border-white/10 group shadow-2xl aspect-video bg-[#151515] flex flex-col items-center justify-center p-8">
+               {/* AUTOMATION VISUALIZATION (Same as before) */}
+               <div className="w-full max-w-lg flex items-center justify-between relative z-10">
+                  <div className="flex flex-col items-center gap-2">
+                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10">
+                        <User size={24} />
+                        <div className="absolute inset-0 rounded-full bg-[#71CAC2] opacity-20 animate-ping-slow"></div>
+                     </div>
+                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">New Lead</span>
+                  </div>
+                  <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden"><div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow"></div></div>
+                  <div className="flex flex-col items-center gap-2">
+                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10"><Mail size={24} /></div>
+                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Email Sent</span>
+                  </div>
+                  <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden"><div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow" style={{ animationDelay: '0.5s' }}></div></div>
+                  <div className="flex flex-col items-center gap-2">
+                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10"><Activity size={24} /></div>
+                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">CRM Sync</span>
+                  </div>
+                  <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden"><div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow" style={{ animationDelay: '1s' }}></div></div>
+                  <div className="flex flex-col items-center gap-2">
+                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10"><Database size={24} /></div>
+                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Data Stored</span>
+                  </div>
+               </div>
+               <div className="mt-12 text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#71CAC2]/10 border border-[#71CAC2]/20 text-[#71CAC2] text-xs font-bold uppercase">
+                     <div className="w-2 h-2 rounded-full bg-[#71CAC2] animate-pulse"></div>
+                     System Active
+                  </div>
+                  <p className="text-gray-500 text-sm mt-4 max-w-md mx-auto">Visualizing your automated workflow: capturing leads, nurturing prospects, and organizing data 24/7 without manual input.</p>
+               </div>
+             </div>
+          ) : (
+            // DEFAULT VIDEO (Fallback)
+            <div className="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl group bg-black aspect-video flex items-center justify-center">
+               <video 
+                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+                 autoPlay 
+                 muted 
+                 loop 
+                 playsInline
+                 poster="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&q=80"
+               >
+                 <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+                 Your browser does not support the video tag.
+               </video>
+               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 shadow-[0_0_30px_rgba(113,202,194,0.3)]">
+                    <Play size={32} className="text-white fill-white ml-1" />
+                  </div>
+               </div>
+            </div>
+          )}
+        </div>
+
+        {/* Details Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+          <div className="bg-[#252525] p-8 rounded border border-white/5">
+            <div className="w-12 h-12 bg-[#2a2a2a] rounded flex items-center justify-center text-[#71CAC2] mb-6">
+              <CheckCircle size={24} />
+            </div>
+            <h3 className="font-bold text-xl mb-4 font-montserrat">Strategic Approach</h3>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              We don't just execute; we plan. Every project starts with a deep dive into your brand goals and audience psychology.
+            </p>
+          </div>
+          <div className="bg-[#252525] p-8 rounded border border-white/5">
+            <div className="w-12 h-12 bg-[#2a2a2a] rounded flex items-center justify-center text-[#71CAC2] mb-6">
+              {isMarketing ? <ImageIcon size={24} /> : isBranding ? <Palette size={24} /> : isAppDev ? <Smartphone size={24} /> : isAutomation ? <Cpu size={24} /> : isMedia ? <Video size={24} /> : isContent ? <PenTool size={24} /> : <Film size={24} />}
+            </div>
+            <h3 className="font-bold text-xl mb-4 font-montserrat">
+              {isMarketing ? "High-Converting Assets" : isBranding ? "Visual Identity" : isAppDev ? "Seamless UX/UI" : isAutomation ? "Workflow Optimization" : isMedia ? "Cinematic Quality" : isContent ? "Engagement Focused" : "Premium Production"}
+            </h3>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              {isMarketing 
+                ? "Emails, ads, and creatives designed to capture attention and convert leads into loyal customers." 
+                : isBranding 
+                  ? "Logos, color palettes, and typography that tell your brand's story and leave a lasting impression."
+                  : isAppDev
+                    ? "Intuitive, modern, and responsive interfaces that users love to interact with on any device."
+                    : isAutomation
+                      ? "Automate repetitive tasks, streamline operations, and ensure your business runs smoothly 24/7 without manual intervention."
+                      : isMedia
+                        ? "From 4K filming to drone shots, we deliver broadcast-quality visuals that elevate your brand image."
+                        : isContent
+                          ? "Trendy, relatable, and shareable content designed to grow your audience and boost engagement metrics."
+                          : "From 4K filming to high-end motion graphics, we ensure every pixel reflects luxury and professionalism."}
+            </p>
+          </div>
+          <div className="bg-[#252525] p-8 rounded border border-white/5">
+            <div className="w-12 h-12 bg-[#2a2a2a] rounded flex items-center justify-center text-[#71CAC2] mb-6">
+              <TrendingUp size={24} />
+            </div>
+            <h3 className="font-bold text-xl mb-4 font-montserrat">ROI Focused</h3>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              Every initiative is designed to deliver measurable returns and tangible value to your bottom line.
+            </p>
+          </div>
+        </div>
+
+        {/* Features List */}
+        <div className="bg-[#1a1a1a] p-10 md:p-16 rounded-xl border border-white/5">
+          <h2 className="font-montserrat font-bold text-3xl mb-10 text-center">What's Included</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+            {featuresList.map((feature, i) => (
+              <div key={i} className="flex items-center gap-4 p-4 bg-[#202020] rounded border border-white/5 hover:border-[#71CAC2]/50 transition-colors">
+                <div className="w-6 h-6 rounded-full bg-[#71CAC2]/10 flex items-center justify-center shrink-0">
+                  <CheckCircle size={14} className="text-[#71CAC2]" />
+                </div>
+                <span className="text-gray-300 font-medium">{feature}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
 // --- PAGES ---
 
-function HomePage({ navigate }) {
+function HomePage({ navigate, viewService }) {
   return (
     <>
       {/* Hero Section */}
@@ -407,6 +851,7 @@ function HomePage({ navigate }) {
                   icon={<Video size={40} className="text-[#71CAC2]" />}
                   title="Media Production"
                   desc="High-end video production, product shoots, motion graphics, and AI video generation."
+                  onClick={() => viewService({ title: "Media Production", desc: "High-end video production, product shoots, motion graphics, and AI video generation." })}
                 />
               </Reveal>
               <Reveal delay={300} className="h-full">
@@ -414,13 +859,15 @@ function HomePage({ navigate }) {
                   icon={<Cpu size={40} className="text-[#71CAC2]" />}
                   title="AI & Automation"
                   desc="Custom chatbots, CRM automation, and predictive analytics to streamline your business."
+                  onClick={() => viewService({ title: "AI & Automation", desc: "Custom chatbots, CRM automation, and predictive analytics to streamline your business." })}
                 />
               </Reveal>
               <Reveal delay={500} className="h-full">
                 <ServiceCard 
                   icon={<Layout size={40} className="text-[#71CAC2]" />}
-                  title="Branding & Design"
-                  desc="Logo design, identity systems, and UI/UX design that reflects modern luxury."
+                  title="Web & App Dev"
+                  desc="Intuitive, modern, and responsive interfaces that users love to interact with on any device."
+                  onClick={() => viewService({ title: "Web & App Dev", desc: "Intuitive, modern, and responsive interfaces that users love to interact with on any device." })}
                 />
               </Reveal>
           </div>
@@ -437,6 +884,14 @@ function HomePage({ navigate }) {
 }
 
 function AboutPage() {
+  // Team data with LinkedIn URLs
+  const team = [
+    { name: "Neha Sawant", role: "Founder & CEO", desc: "Visionary leader with deep experience in marketing strategy and brand building.", linkedin: "https://in.linkedin.com/in/neha-sawant-2322312a7" },
+    { name: "Rohant Pawar", role: "Co-Founder", desc: "Drives technological operations and performance marketing strategies.", linkedin: "https://in.linkedin.com/in/rohant-pawar" },
+    { name: "Aishwarya Joshi", role: "Senior Graphic Designer", desc: "Crafts visual storytelling that aligns with modern luxury and authenticity.", linkedin: "https://in.linkedin.com/in/aishwarya-joshi-791678210" },
+    { name: "Sakshi Sakure", role: "Senior UI/UX Designer", desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric.", linkedin: "https://in.linkedin.com/in/sakshi-sakure-48b16b24b" }
+  ];
+
   return (
     <div className="py-24 px-6">
       <div className="max-w-7xl mx-auto">
@@ -450,12 +905,7 @@ function AboutPage() {
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-32">
-          {[
-            { name: "Neha Sawant", role: "Founder & CEO", desc: "Visionary leader with deep experience in marketing strategy and brand building." },
-            { name: "Rohant Pawar", role: "Co-Founder", desc: "Drives technological operations and performance marketing strategies." },
-            { name: "Aishwarya Joshi", role: "Senior Graphic Designer", desc: "Crafts visual storytelling that aligns with modern luxury and authenticity." },
-            { name: "Sakshi Sakure", role: "Senior UI/UX Designer", desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric." }
-          ].map((member, i) => (
+          {team.map((member, i) => (
             <Reveal key={i} delay={i * 200}>
                <TeamCard {...member} />
             </Reveal>
@@ -473,7 +923,7 @@ function AboutPage() {
                    { title: "Long-Term Collaboration", desc: "We approach each client as a partner, not a transaction." }
                  ].map((item, i) => (
                    <div key={i} className="flex gap-6 group">
-                     <div className="w-12 h-12 bg-[#2a2a2a] rounded-full flex items-center justify-center text-[#71CAC2] font-bold text-xl group-hover:bg-[#71CAC2] group-hover:text-[#202020] transition-colors duration-300">{i+1}</div>
+                     <div className="w-12 h-12 bg-[#2a2a1a] rounded-full flex items-center justify-center text-[#71CAC2] font-bold text-xl group-hover:bg-[#71CAC2] group-hover:text-[#202020] transition-colors duration-300">{i+1}</div>
                      <div>
                        <h4 className="font-bold text-lg text-white group-hover:text-[#71CAC2] transition-colors">{item.title}</h4>
                        <p className="text-gray-400 text-sm mt-1">{item.desc}</p>
@@ -531,7 +981,7 @@ function StoryPage() {
   );
 }
 
-function WorkPage() {
+function WorkPage({ viewService, navigate }) { // Receive viewService and navigate as props
   const services = [
     {
       category: "Media Production",
@@ -580,15 +1030,24 @@ function WorkPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-32">
           {services.map((service, index) => (
             <Reveal key={index} delay={index * 100}>
-              <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2] transition-all duration-500 group h-full hover:-translate-y-2 hover:shadow-xl">
-                <h3 className="font-montserrat font-bold text-2xl text-white mb-6 border-b border-white/10 pb-4 group-hover:text-[#71CAC2] transition-colors">{service.category}</h3>
-                <ul className="space-y-3">
-                  {service.items.map((item, idx) => (
-                    <li key={idx} className="text-gray-400 text-sm flex items-center gap-3 group-hover:text-white transition-colors">
-                      <div className="w-1.5 h-1.5 bg-[#71CAC2] rounded-full opacity-50 group-hover:opacity-100"></div> {item}
-                    </li>
-                  ))}
-                </ul>
+              <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2] transition-all duration-500 group h-full hover:-translate-y-2 hover:shadow-xl flex flex-col justify-between">
+                <div>
+                  <h3 className="font-montserrat font-bold text-2xl text-white mb-6 border-b border-white/10 pb-4 group-hover:text-[#71CAC2] transition-colors">{service.category}</h3>
+                  <ul className="space-y-3">
+                    {service.items.map((item, idx) => (
+                      <li key={idx} className="text-gray-400 text-sm flex items-center gap-3 group-hover:text-white transition-colors">
+                        <div className="w-1.5 h-1.5 bg-[#71CAC2] rounded-full opacity-50 group-hover:opacity-100"></div> {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                {/* LEARN MORE BUTTON - Clickable */}
+                <div 
+                  onClick={() => viewService({ title: service.category, desc: `Complete ${service.category} solutions including ${service.items.join(', ')}.` })}
+                  className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 cursor-pointer"
+                >
+                  LEARN MORE <ChevronRight size={16} className="ml-2" />
+                </div>
               </div>
             </Reveal>
           ))}
@@ -615,7 +1074,10 @@ function WorkPage() {
             </div>
             
             <div className="mt-16 text-center relative z-10">
-              <button className="bg-[#71CAC2] text-[#202020] px-10 py-5 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-all hover:scale-105 transform duration-300 shadow-[0_0_30px_rgba(113,202,194,0.3)]">
+              <button 
+                onClick={() => navigate('contact')} // Correctly redirect to Contact Page
+                className="bg-[#71CAC2] text-[#202020] px-10 py-5 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-all hover:scale-105 transform duration-300 shadow-[0_0_30px_rgba(113,202,194,0.3)]"
+              >
                 Book A Strategy Call
               </button>
             </div>
@@ -627,13 +1089,43 @@ function WorkPage() {
 }
 
 function ClientsPage() {
-  const techPartners = ["IXO Labs Pvt. Ltd.", "INE Infotech"];
-  const industrialPartners = ["SGF Fab Industries", "E-Cranes / Excellent Handling", "Rotex Engineers"];
-  const medicalPartners = [
-    "Stree Aarogyam Clinic", "Cradle Maternity", "Life Tree Hospital", "Dr. Ishaan Shevate", 
-    "Plasma Skin & Hair", "Dr. Prajakta Sabale", "Venus Women's Clinic", 
-    "Dr. Tejaswini SKINNIVERSE", "Dr. Swatee Gaggare", "Thorat Hospital"
+  // Updated Clients Data with Links
+  const techPartners = [
+    { name: "IXO Labs Pvt. Ltd.", url: "https://ixolabs.io/" },
+    { name: "INE Infotech", url: "https://www.ineinfotech.com/" }
   ];
+  const industrialPartners = [
+    { name: "SGF Fab Industries", url: "https://www.sgffab.com/" },
+    { name: "E-Cranes / Excellent Handling", url: "https://www.ecranes.in/" },
+    { name: "Rotex Engineers", url: "https://www.rotexengineers.co.in/" }
+  ];
+  const medicalPartners = [
+    { name: "Stree Aarogyam Clinic", url: "https://www.streeaarogyam.in/" }, 
+    { name: "Cradle Maternity", url: "https://cradlematernity.com/" },
+    { name: "Life Tree Hospital", url: "https://www.lifetreehospital.com/blog.php?category=Gynaecology" },
+    { name: "Dr. Ishaan Shevate", url: "https://www.drishanshevate.com/" }, 
+    { name: "Plasma Skin & Hair", url: "https://plasmaskinhairclinic.com/" },
+    { name: "Dr. Prajakta Sabale", url: "https://www.drprajaktasabale.com/" },
+    { name: "Venus Women's Clinic", url: "https://venuswomensclinic.com/" }, 
+    { name: "Dr. Tejaswini SKINNIVERSE", url: "https://drtejaswiniskinniverseclinics.in/" },
+    { name: "Dr. Swatee Gaggare", url: "https://www.drswateegaggare.com/our-doctors" },
+    { name: "Thorat Hospital", url: "https://www.thorathospitalmoshi.com/" }
+  ];
+
+  // Helper to render client card
+  const renderClientCard = (partner, i) => (
+    <Reveal key={i} delay={i * 100}>
+      <a 
+        href={partner.url !== "#" ? partner.url : undefined} 
+        target={partner.url !== "#" ? "_blank" : undefined}
+        rel="noopener noreferrer"
+        className={`bg-[#2a2a2a] h-32 flex items-center justify-center p-6 text-center rounded border border-white/5 font-bold text-gray-500 hover:text-white hover:border-[#71CAC2] hover:bg-[#303030] transition-all duration-300 cursor-default group ${partner.url !== "#" ? "cursor-pointer" : ""}`}
+      >
+        <span className="group-hover:scale-105 transition-transform block">{partner.name}</span>
+        {partner.url !== "#" && <ExternalLink size={12} className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity" />}
+      </a>
+    </Reveal>
+  );
 
   return (
     <div className="py-24 px-6">
@@ -648,13 +1140,7 @@ function ClientsPage() {
             <h3 className="text-[#71CAC2] font-bold uppercase tracking-widest mb-8 border-b border-white/10 pb-4">Technology Partners</h3>
           </Reveal>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {techPartners.map((partner, i) => (
-              <Reveal key={i} delay={i * 100}>
-                <div className="bg-[#2a2a2a] h-32 flex items-center justify-center p-6 text-center rounded border border-white/5 font-bold text-gray-500 hover:text-white hover:border-[#71CAC2] hover:bg-[#303030] transition-all duration-300 cursor-default group">
-                  <span className="group-hover:scale-105 transition-transform block">{partner}</span>
-                </div>
-              </Reveal>
-            ))}
+            {techPartners.map(renderClientCard)}
           </div>
         </div>
 
@@ -664,13 +1150,7 @@ function ClientsPage() {
             <h3 className="text-[#71CAC2] font-bold uppercase tracking-widest mb-8 border-b border-white/10 pb-4">Industrial Partners</h3>
           </Reveal>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {industrialPartners.map((partner, i) => (
-              <Reveal key={i} delay={i * 100}>
-                  <div className="bg-[#2a2a2a] h-32 flex items-center justify-center p-6 text-center rounded border border-white/5 font-bold text-gray-500 hover:text-white hover:border-[#71CAC2] hover:bg-[#303030] transition-all duration-300 cursor-default group">
-                  <span className="group-hover:scale-105 transition-transform block">{partner}</span>
-                </div>
-              </Reveal>
-            ))}
+            {industrialPartners.map(renderClientCard)}
           </div>
         </div>
 
@@ -680,13 +1160,7 @@ function ClientsPage() {
             <h3 className="text-[#71CAC2] font-bold uppercase tracking-widest mb-8 border-b border-white/10 pb-4">Medical & Healthcare Partners</h3>
            </Reveal>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {medicalPartners.map((partner, i) => (
-              <Reveal key={i} delay={i * 50}>
-                  <div className="bg-[#2a2a2a] h-32 flex items-center justify-center p-6 text-center rounded border border-white/5 font-bold text-gray-500 hover:text-white hover:border-[#71CAC2] hover:bg-[#303030] transition-all duration-300 cursor-default group">
-                  <span className="group-hover:scale-105 transition-transform block">{partner}</span>
-                </div>
-              </Reveal>
-            ))}
+            {medicalPartners.map(renderClientCard)}
           </div>
         </div>
       </div>
@@ -767,11 +1241,6 @@ function AiChatPage() {
     }
   };
 
-  // --- OPTIMIZED CHAT WINDOW CSS ---
-  // 1. h-[calc(100vh-6rem)]: Calculates height by subtracting Navbar height (6rem/96px) from Viewport Height (100vh).
-  //    This creates a perfect fit without body scrolling.
-  // 2. max-w-6xl: Makes the chat wider on large screens.
-  // 3. pt-4: Removed excessive top padding since the container is now sized correctly below the nav.
   return (
     <div className="pt-4 pb-4 px-4 sm:px-6 h-[calc(100vh-6rem)] flex flex-col animate-in fade-in duration-700">
       <div className="max-w-6xl mx-auto w-full flex-grow flex flex-col h-full">
@@ -836,7 +1305,44 @@ function AiChatPage() {
   );
 }
 
-function ContactPage() {
+function ContactPage({ user }) {
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    service: 'Media Production',
+    email: '',
+    message: ''
+  });
+  const [status, setStatus] = useState(null);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) {
+      setStatus({ type: 'error', text: 'Authentication error. Please refresh.' });
+      return;
+    }
+    
+    setStatus({ type: 'loading', text: 'Sending...' });
+
+    try {
+      await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'contact_submissions'), {
+        ...formData,
+        timestamp: serverTimestamp(),
+        userId: user.uid
+      });
+      setStatus({ type: 'success', text: 'Message Sent! We will contact you soon.' });
+      setFormData({ name: '', phone: '', service: 'Media Production', email: '', message: '' });
+    } catch (error) {
+      console.error("Error submitting form: ", error);
+      setStatus({ type: 'error', text: 'Failed to send message. Please try again.' });
+    }
+  };
+
   return (
     <div className="py-24 px-6">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24">
@@ -891,19 +1397,38 @@ function ContactPage() {
         <Reveal delay={300}>
           <div className="bg-[#2a2a2a] p-10 md:p-16 rounded border border-white/5 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#71CAC2] to-blue-500"></div>
-            <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-8" onSubmit={handleSubmit}>
               <div>
                 <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Full Name</label>
-                <input type="text" className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" />
+                <input 
+                  type="text" 
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" 
+                />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
                   <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Phone</label>
-                  <input type="text" className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" />
+                  <input 
+                    type="text" 
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    required
+                    className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" 
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Service Type</label>
-                  <select className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors appearance-none">
+                  <select 
+                    name="service"
+                    value={formData.service}
+                    onChange={handleChange}
+                    className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors appearance-none"
+                  >
                     <option>Media Production</option>
                     <option>Marketing & Ads</option>
                     <option>Business Automation</option>
@@ -913,14 +1438,39 @@ function ContactPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Email Address</label>
-                <input type="email" className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" />
+                <input 
+                  type="email" 
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" 
+                />
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Message</label>
-                <textarea rows={4} className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors resize-none"></textarea>
+                <textarea 
+                  rows={4} 
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors resize-none"
+                ></textarea>
               </div>
-              <button className="w-full bg-[#71CAC2] text-[#202020] font-bold text-sm uppercase tracking-widest py-5 rounded hover:bg-white transition-all shadow-[0_0_20px_rgba(113,202,194,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]">
-                Send Message
+              
+              {status && (
+                <div className={`p-4 rounded text-sm font-bold ${status.type === 'success' ? 'bg-green-500/20 text-green-400' : status.type === 'error' ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-400'}`}>
+                  {status.text}
+                </div>
+              )}
+
+              <button 
+                type="submit" 
+                disabled={status?.type === 'loading'}
+                className="w-full bg-[#71CAC2] text-[#202020] font-bold text-sm uppercase tracking-widest py-5 rounded hover:bg-white transition-all shadow-[0_0_20px_rgba(113,202,194,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {status?.type === 'loading' ? 'Sending...' : 'Send Message'}
               </button>
             </form>
           </div>
@@ -932,7 +1482,7 @@ function ContactPage() {
 
 // --- HELPER COMPONENTS ---
 
-function ServiceCard({ icon, title, desc }) {
+function ServiceCard({ icon, title, desc, onClick }) { 
   return (
     <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2]/50 transition-all group h-full hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl flex flex-col justify-between">
       <div>
@@ -944,23 +1494,34 @@ function ServiceCard({ icon, title, desc }) {
           {desc}
         </p>
       </div>
-      <div className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
+      <div 
+        onClick={onClick} 
+        className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 cursor-pointer"
+      >
         LEARN MORE <ChevronRight size={16} className="ml-2" />
       </div>
     </div>
   );
 }
 
-function TeamCard({ name, role, desc }) {
+function TeamCard({ name, role, desc, linkedin }) {
   return (
-    <div className="bg-[#2a2a2a] p-8 rounded border border-white/5 text-center hover:border-[#71CAC2] transition-all duration-500 group hover:-translate-y-2 hover:shadow-xl">
-      <div className="w-28 h-28 bg-[#202020] rounded-full mx-auto mb-6 flex items-center justify-center text-gray-600 group-hover:text-[#71CAC2] transition-colors duration-300 border border-white/5 group-hover:border-[#71CAC2]/30">
+    <a 
+      href={linkedin} 
+      target="_blank" 
+      rel="noopener noreferrer"
+      className="bg-[#2a2a2a] p-8 rounded border border-white/5 text-center hover:border-[#71CAC2] transition-all duration-500 group hover:-translate-y-2 hover:shadow-xl block cursor-pointer"
+    >
+      <div className="w-28 h-28 bg-[#202020] rounded-full mx-auto mb-6 flex items-center justify-center text-gray-600 group-hover:text-[#71CAC2] transition-colors duration-300 border border-white/5 group-hover:border-[#71CAC2]/30 relative">
         <User size={48} />
+        <div className="absolute bottom-0 right-0 bg-[#0077B5] p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <Linkedin size={14} className="text-white" />
+        </div>
       </div>
       <h3 className="font-montserrat font-bold text-xl text-white mb-1">{name}</h3>
       <p className="text-[#71CAC2] text-xs uppercase font-bold mb-5 tracking-wider">{role}</p>
       <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
-    </div>
+    </a>
   );
 }
 
