@@ -1305,7 +1305,7 @@ function AiChatPage() {
   );
 }
 
-function ContactPage({ user }) {
+function ContactPage() {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -1313,7 +1313,7 @@ function ContactPage({ user }) {
     email: '',
     message: ''
   });
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState(null); // 'loading', 'success', 'error'
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -1322,24 +1322,29 @@ function ContactPage({ user }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!user) {
-      setStatus({ type: 'error', text: 'Authentication error. Please refresh.' });
-      return;
-    }
-    
-    setStatus({ type: 'loading', text: 'Sending...' });
+    setStatus('loading');
 
+    const myForm = e.target;
+    const formDataObj = new FormData(myForm);
+    
     try {
-      await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'contact_submissions'), {
-        ...formData,
-        timestamp: serverTimestamp(),
-        userId: user.uid
+      await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(formDataObj).toString(),
       });
-      setStatus({ type: 'success', text: 'Message Sent! We will contact you soon.' });
-      setFormData({ name: '', phone: '', service: 'Media Production', email: '', message: '' });
+      
+      setStatus('success');
+      setFormData({
+        name: '',
+        phone: '',
+        service: 'Media Production',
+        email: '',
+        message: ''
+      });
     } catch (error) {
-      console.error("Error submitting form: ", error);
-      setStatus({ type: 'error', text: 'Failed to send message. Please try again.' });
+      console.warn("Form submission failed:", error);
+      setStatus('error');
     }
   };
 
@@ -1348,7 +1353,9 @@ function ContactPage({ user }) {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24">
         <Reveal>
           <div>
-            <h1 className="font-montserrat font-bold text-4xl md:text-6xl mb-8">Let's Grow Together</h1>
+            <h1 className="font-montserrat font-bold text-4xl md:text-6xl mb-8">
+              Let's Grow Together
+            </h1>
             <p className="text-xl text-gray-300 mb-16 leading-relaxed">
               Whether you're looking for branding, media production, or AI-driven growth systems—we're here to help.
             </p>
@@ -1395,90 +1402,151 @@ function ContactPage({ user }) {
         </Reveal>
 
         <Reveal delay={300}>
-          <div className="bg-[#2a2a2a] p-10 md:p-16 rounded border border-white/5 shadow-2xl relative overflow-hidden">
+          <div className="bg-[#2a2a2a] p-10 md:p-16 rounded border border-white/5 shadow-2xl relative overflow-hidden min-h-[600px] flex flex-col justify-center">
             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#71CAC2] to-blue-500"></div>
-            <form className="space-y-8" onSubmit={handleSubmit}>
-              <div>
-                <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Full Name</label>
-                <input 
-                  type="text" 
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" 
-                />
+            
+            {status === 'success' ? (
+              <div className="text-center animate-in fade-in zoom-in duration-500">
+                <div className="w-24 h-24 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-green-400 border-2 border-green-500/30">
+                  <CheckCircle size={48} />
+                </div>
+                <h3 className="text-3xl font-montserrat font-bold text-white mb-4">
+                  Message Sent!
+                </h3>
+                <p className="text-gray-400 mb-8 max-w-sm mx-auto">
+                  Thank you for contacting Roida Media. Our team will review your message and get back to you shortly.
+                </p>
+                <button 
+                  onClick={() => setStatus(null)} 
+                  className="text-[#71CAC2] font-bold text-sm uppercase tracking-widest hover:text-white transition-colors border-b border-[#71CAC2] pb-1 hover:border-white"
+                >
+                  Send Another Message
+                </button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            ) : (
+              <form 
+                name="contact" 
+                method="post" 
+                data-netlify="true"
+                netlify-honeypot="bot-field"
+                onSubmit={handleSubmit}
+                className="space-y-8 relative"
+              >
+                {/* Required for Netlify Forms */}
+                <input type="hidden" name="form-name" value="contact" />
+                <p className="hidden">
+                  <label>
+                    Don’t fill this out: <input name="bot-field" />
+                  </label>
+                </p>
+
+                {status === 'error' && (
+                  <div className="bg-red-500/20 border border-red-500/50 p-4 rounded text-red-200 text-sm text-center mb-6 animate-in fade-in slide-in-from-top-2">
+                    Something went wrong. Please try again or email us directly.
+                  </div>
+                )}
+
                 <div>
-                  <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Phone</label>
+                  <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">
+                    Full Name
+                  </label>
                   <input 
                     type="text" 
-                    name="phone"
-                    value={formData.phone}
+                    name="name"
+                    value={formData.name}
                     onChange={handleChange}
                     required
-                    className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" 
+                    disabled={status === 'loading'}
+                    className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors disabled:opacity-50" 
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Service Type</label>
-                  <select 
-                    name="service"
-                    value={formData.service}
-                    onChange={handleChange}
-                    className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors appearance-none"
-                  >
-                    <option>Media Production</option>
-                    <option>Marketing & Ads</option>
-                    <option>Business Automation</option>
-                    <option>Advanced Growth Systems</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Email Address</label>
-                <input 
-                  type="email" 
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors" 
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">Message</label>
-                <textarea 
-                  rows={4} 
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                  className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors resize-none"
-                ></textarea>
-              </div>
-              
-              {status && (
-                <div className={`p-4 rounded text-sm font-bold ${status.type === 'success' ? 'bg-green-500/20 text-green-400' : status.type === 'error' ? 'bg-red-500/20 text-red-400' : 'bg-blue-500/20 text-blue-400'}`}>
-                  {status.text}
-                </div>
-              )}
 
-              <button 
-                type="submit" 
-                disabled={status?.type === 'loading'}
-                className="w-full bg-[#71CAC2] text-[#202020] font-bold text-sm uppercase tracking-widest py-5 rounded hover:bg-white transition-all shadow-[0_0_20px_rgba(113,202,194,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {status?.type === 'loading' ? 'Sending...' : 'Send Message'}
-              </button>
-            </form>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">
+                      Phone
+                    </label>
+                    <input 
+                      type="text" 
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      required
+                      disabled={status === 'loading'}
+                      className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors disabled:opacity-50" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">
+                      Service Type
+                    </label>
+                    <select 
+                      name="service"
+                      value={formData.service}
+                      onChange={handleChange}
+                      disabled={status === 'loading'}
+                      className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors appearance-none disabled:opacity-50"
+                    >
+                      <option>Media Production</option>
+                      <option>Marketing & Ads</option>
+                      <option>Business Automation</option>
+                      <option>Advanced Growth Systems</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">
+                    Email Address
+                  </label>
+                  <input 
+                    type="email" 
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    disabled={status === 'loading'}
+                    className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors disabled:opacity-50" 
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-gray-500 mb-3 tracking-wider">
+                    Message
+                  </label>
+                  <textarea 
+                    rows={4} 
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    disabled={status === 'loading'}
+                    className="w-full bg-[#202020] border border-white/10 p-5 text-white focus:border-[#71CAC2] outline-none rounded transition-colors resize-none disabled:opacity-50"
+                  ></textarea>
+                </div>
+
+                <button 
+                  type="submit" 
+                  disabled={status === 'loading'}
+                  className="w-full bg-[#71CAC2] text-[#202020] font-bold text-sm uppercase tracking-widest py-5 rounded hover:bg-white transition-all shadow-[0_0_20px_rgba(113,202,194,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {status === 'loading' ? (
+                    <>
+                      <Loader className="animate-spin" size={18} /> Sending...
+                    </>
+                  ) : (
+                    'Send Message'
+                  )}
+                </button>
+              </form>
+            )}
           </div>
         </Reveal>
       </div>
     </div>
   );
 }
+
 
 // --- HELPER COMPONENTS ---
 
