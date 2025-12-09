@@ -1097,7 +1097,9 @@ function ClientsPage() {
   const industrialPartners = [
     { name: "SGF Fab Industries", url: "https://www.sgffab.com/" },
     { name: "E-Cranes / Excellent Handling", url: "https://www.ecranes.in/" },
-    { name: "Rotex Engineers", url: "https://www.rotexengineers.co.in/" }
+    { name: "Rotex Engineers", url: "https://www.rotexengineers.co.in/" },
+    { name: "Leonidas Cranes", url: "https://leonidascranes.com/" },
+    { name: "Parthvee Technik Cranes", url: "https://parthvteck.com/" }
   ];
   const medicalPartners = [
     { name: "Stree Aarogyam Clinic", url: "https://www.streeaarogyam.in/" }, 
