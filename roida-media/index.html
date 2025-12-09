@@ -2,17 +2,77 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    
-    <!-- CLEAR CACHE VERSION -->
-    <link rel="icon" type="image/png" href="/Roidafavicon.png?v=3" />
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Roida Media</title>
+
+    <!-- PRIMARY SEO -->
+    <title>ROIDA Media | Performance Marketing, Media Production & Growth Systems</title>
+    <meta
+      name="description"
+      content="Roida Media helps brands grow through Media Production, Performance Marketing, AI Automation, and Growth Systems. Inspired by luxury — driven by purpose. Located in Pune, India."
+    />
+    <meta
+      name="keywords"
+      content="Roida Media, marketing agency Pune, performance marketing, media production, videography, branding, AI automation, growth systems, advertising, Roida"
+    />
+    <meta name="author" content="ROIDA Media" />
+
+    <!-- OPEN GRAPH / FACEBOOK / LINKEDIN -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://roida.in/" />
+    <meta property="og:title" content="ROIDA Media — Growing Together" />
+    <meta
+      property="og:description"
+      content="We blend strategy, creativity & technology to deliver growth — from media production to advanced marketing & automation systems."
+    />
+    <!-- IMPORTANT: make sure this file exists at /public/roida-preview.png -->
+    <meta property="og:image" content="https://roida.in/roida-preview.png" />
+
+    <!-- TWITTER -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://roida.in/" />
+    <meta name="twitter:title" content="ROIDA Media — Growing Together" />
+    <meta
+      name="twitter:description"
+      content="Performance-led media, marketing & automation solutions for modern brands."
+    />
+    <meta name="twitter:image" content="https://roida.in/roida-preview.png" />
+
+    <!-- FAVICON (versioned so browsers refresh if updated) -->
+    <link rel="icon" type="image/png" href="/Roidafavicon.png?v=5" />
+
+    <!-- SCHEMA MARKUP (For Google / AI understanding) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MarketingAgency",
+        "name": "ROIDA Media",
+        "url": "https://roida.in",
+        "logo": "https://roida.in/RoidaPrimarylogo.png",
+        "description": "Inspired by luxury, driven by purpose. We help brands grow with honesty, quality, and long-term partnership.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Pune",
+          "addressRegion": "Maharashtra",
+          "addressCountry": "IN"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+91-8080261608",
+          "contactType": "customer service"
+        },
+        "founders": [
+          { "@type": "Person", "name": "Neha Sawant" },
+          { "@type": "Person", "name": "Rohant Pawar" }
+        ],
+        "sameAs": [
+          "https://www.linkedin.com/company/roida-media"
+        ]
+      }
+    </script>
   </head>
 
   <body>
-
-    <!-- Hidden Netlify form for backend detection -->
+    <!-- Hidden Netlify form for backend detection (must stay in HTML, not React) -->
     <form name="contact" netlify netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="text" name="phone" />
@@ -21,7 +81,10 @@
       <textarea name="message"></textarea>
     </form>
 
+    <!-- React root -->
     <div id="root"></div>
+
+    <!-- Vite / React entry (Vite will rewrite this to /assets/...js on build) -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
