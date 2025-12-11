@@ -45,14 +45,11 @@ import {
   Linkedin
 } from 'lucide-react';
 
-// --- IMAGE IMPORTS ---
-// --------------------------------------------------------------------------
-// INSTRUCTIONS FOR LOCAL USE:
-// 1. Uncomment the line below to use your real logo from the assets folder.
-// 2. Delete the 'const logoImg = ...' line below it.
-// --------------------------------------------------------------------------
+import { FaLinkedinIn, FaInstagram, FaWhatsapp } from "react-icons/fa";
 
+// --- IMAGE IMPORTS ---
 import logoImg from './assets/RoidaPrimarylogo.png';
+import asjDesignerImg from './assets/ASJdesigner.png';
 
 // --- CONFIG ---
 const API_KEY = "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";
@@ -81,16 +78,13 @@ const useReveal = () => {
 };
 
 // --- ANIMATED COMPONENTS ---
-
 const Reveal = ({ children, delay = 0, className = "" }) => {
   const [ref, isRevealed] = useReveal();
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-1000 ease-out transform ${
-        isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'
-      } ${className}`}
+      className={`transition-all duration-1000 ease-out transform ${isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'} ${className}`}
     >
       {children}
     </div>
@@ -254,9 +248,7 @@ export default function App() {
               <button
                 key={item}
                 onClick={() => setCurrentPage(item.toLowerCase().replace(' ', '-'))}
-                className={`text-xs font-bold uppercase tracking-widest hover:text-[#71CAC2] transition-colors relative group ${
-                  currentPage === item.toLowerCase().replace(' ', '-') ? 'text-[#71CAC2]' : 'text-gray-300'
-                }`}
+                className={`text-xs font-bold uppercase tracking-widest hover:text-[#71CAC2] transition-colors relative group ${currentPage === item.toLowerCase().replace(' ', '-') ? 'text-[#71CAC2]' : 'text-gray-300'}`}
               >
                 {item}
                 <span className="absolute -bottom-2 left-0 w-0 h-0.5 bg-[#71CAC2] transition-all duration-300 group-hover:w-full"></span>
@@ -314,23 +306,67 @@ export default function App() {
           <Reveal>
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                
+                {/* Logo & About */}
                 <div className="col-span-1 md:col-span-2">
                   <div className="flex items-center gap-2 mb-6">
                     <img 
-                      src={logoImg} 
-                      alt="Roida Media Logo" 
+                      src={logoImg}
+                      alt="Roida Media Logo"
                       className="h-12 w-auto object-contain"
                     />
                   </div>
+
                   <p className="text-gray-400 leading-relaxed max-w-md mb-6">
-                    Inspired by luxury, driven by purpose. We help brands grow with honesty, quality, and long-term partnership.
+                    Inspired by luxury, driven by purpose. We help brands grow with honesty,
+                    quality, and long-term partnership.
                   </p>
-                  <div className="flex gap-4">
-                    <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Briefcase size={18} /></div>
-                    <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Globe size={18} /></div>
-                    <div className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all cursor-pointer"><Mail size={18} /></div>
+
+                  {/* SOCIAL ICONS */}
+                  <div className="flex gap-4 mt-4">
+
+                    {/* LinkedIn */}
+                    <a 
+                      href="https://linkedin.com/company/roida-media"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <FaLinkedinIn size={18}/>
+                    </a>
+
+                    {/* Instagram */}
+                    <a 
+                      href="https://www.instagram.com/roidamedia/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <FaInstagram size={18}/>
+                    </a>
+
+                    {/* Whatsapp */}
+                    <a 
+                      href="https://wa.me/918080261608?text=Hi,%20can%20you%20provide%20more%20details?"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <FaWhatsapp size={18}/>
+                    </a>
+
+                    {/* Email */}
+                    <a 
+                      href="mailto:enquiry@roida.in"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <Mail size={18}/>
+                    </a>
+
                   </div>
                 </div>
+
+                {/* Company Links */}
                 <div>
                   <h4 className="font-montserrat font-bold text-white mb-6">Company</h4>
                   <ul className="space-y-3 text-gray-400 text-sm">
@@ -339,6 +375,8 @@ export default function App() {
                     <li onClick={() => setCurrentPage('clients')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Partners</li>
                   </ul>
                 </div>
+
+                {/* Services */}
                 <div>
                   <h4 className="font-montserrat font-bold text-white mb-6">Services</h4>
                   <ul className="space-y-3 text-gray-400 text-sm">
@@ -347,11 +385,15 @@ export default function App() {
                     <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Media Production</li>
                   </ul>
                 </div>
+
               </div>
+
+              {/* Bottom Credits */}
               <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 font-montserrat">
                 <p>&copy; 2025 Roida Media. All Rights Reserved.</p>
                 <p className="mt-2 md:mt-0">Designed & Engineered in Pune, India.</p>
               </div>
+
             </div>
           </Reveal>
         </footer>
@@ -372,8 +414,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
   const isContent = service.title === "Content Creation";
 
   // --- DYNAMIC CONTENT DATA ---
-
-  // Marketing Campaigns
   const marketingCampaigns = [
     { title: "Email Drip Campaign", img: "https://placehold.co/600x400/202020/ffffff?text=High-Converting+Email+Sequence" },
     { title: "Social Media Creative", img: "https://placehold.co/600x400/71CAC2/202020?text=Vertical+Video+Ad+Creative" },
@@ -381,7 +421,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
     { title: "Performance Analytics", img: "https://placehold.co/600x400/1a1a1a/ffffff?text=Monthly+Growth+Report" }
   ];
 
-  // Media Production Projects
   const mediaProjects = [
     { title: "Corporate Film", img: "https://placehold.co/600x400/1a1a1a/71CAC2?text=Corporate+Film" },
     { title: "Product Commercial", img: "https://placehold.co/600x400/2a2a2a/ffffff?text=Product+Ad" },
@@ -389,7 +428,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
     { title: "Drone Cinematography", img: "https://placehold.co/600x400/000000/ffffff?text=Drone+Shot" }
   ];
 
-  // Content Creation Posts
   const contentPosts = [
     { type: "instagram", title: "Viral Reel", likes: "12.5K", icon: <Camera size={20} /> },
     { type: "linkedin", title: "Thought Leadership", likes: "450", icon: <Briefcase size={20} /> },
@@ -397,18 +435,8 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
     { type: "instagram", title: "Product Carousel", likes: "5.2K", icon: <ImageIcon size={20} /> }
   ];
 
-  // App Dev Showcase Data
-  const placeholderVideo = "https://www.w3schools.com/html/mov_bbb.mp4"; 
-  const appProjects = [
-    { title: "Food Delivery App", video: placeholderVideo },
-    { title: "Period Tracking App", video: placeholderVideo },
-    { title: "Interior Design AR", video: placeholderVideo }
-  ];
-
-  // Branding Portfolio Link
   const behanceLink = "https://www.behance.net/aishwaryajoshi1";
 
-  // Dynamic Features List based on Service Type
   let featuresList = [
     "Comprehensive Strategy Session",
     "High-Fidelity Design & Assets",
@@ -467,58 +495,87 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
           
           {/* CONDITIONAL MEDIA DISPLAY */}
           {isBranding ? (
-            <div className="relative rounded-xl overflow-hidden border border-white/10 group shadow-2xl aspect-video bg-[#151515] flex flex-col items-center justify-center p-8 text-center">
-               <div className="w-full h-64 mb-6 overflow-hidden rounded bg-[#202020] flex items-center justify-center relative">
-                  <img 
-                    src="https://placehold.co/800x600/252525/71CAC2?text=Design+Portfolio+Preview\n(Aishwarya+Joshi)" 
-                    alt="Designer Portfolio Preview" 
-                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity duration-500"
-                  />
-                  <Palette size={64} className="text-white relative z-10" />
-               </div>
-               <h3 className="text-2xl font-montserrat font-bold text-white mb-2">Explore Our Design Work</h3>
-               <p className="text-gray-400 mb-6 max-w-sm">Check out our designer's curated portfolio on Behance featuring brand identities, logos, and print media.</p>
-               <a 
-                 href={behanceLink} 
-                 target="_blank" 
-                 rel="noopener noreferrer"
-                 className="inline-flex items-center gap-2 bg-white text-[#202020] px-6 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors"
-               >
-                 View Full Portfolio <ExternalLink size={16} />
-               </a>
-            </div>
+/* --------- Branding / Designer Card (responsive, no-crop) --------- */
+<div className="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl bg-[#151515] p-6 md:p-8">
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+    {/* LEFT: image area — keeps full image visible */}
+    <div className="flex items-center justify-center bg-[#202020] rounded-lg overflow-hidden">
+      <img
+        src={asjDesignerImg}
+        alt="Aishwarya Joshi – Senior Designer"
+        className="w-full h-auto object-contain max-h-[280px] md:max-h-[420px] transition-all duration-500 opacity-95"
+      />
+    </div>
+
+    {/* RIGHT: card content */}
+    <div className="flex flex-col justify-center">
+      <div className="flex items-center gap-4 mb-4">
+        <div className="w-14 h-14 rounded-full border border-white/20 overflow-hidden bg-[#333] flex-shrink-0">
+          <img
+            src={asjDesignerImg}
+            alt="Aishwarya Joshi avatar"
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div>
+          <p className="text-[10px] text-gray-300 uppercase tracking-[0.15em]">Lead Designer</p>
+          <p className="text-sm font-semibold text-white">Aishwarya Joshi</p>
+        </div>
+      </div>
+
+      <h3 className="text-2xl font-montserrat font-bold text-white mb-3">Explore Our Design Work</h3>
+
+      <p className="text-gray-400 mb-6">
+        Browse Aishwarya&apos;s curated Behance portfolio featuring brand identities, logos,
+        and print media crafted for Roida clients.
+      </p>
+
+      <div className="flex items-center gap-4">
+        <a
+          href={behanceLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 bg-white text-[#202020] px-5 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors"
+        >
+          View Full Portfolio <ExternalLink size={14} />
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
           ) : isMedia ? (
-             // MEDIA PRODUCTION GALLERY
-             <div className="grid grid-cols-2 gap-4 h-full">
-                {mediaProjects.map((project, idx) => (
-                  <div key={idx} className="relative rounded-xl overflow-hidden border border-white/10 group shadow-lg aspect-video bg-[#1a1a1a]">
-                    <img src={project.img} alt={project.title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <Play size={16} className="text-white fill-white ml-1" />
-                      </div>
+            // MEDIA PRODUCTION GALLERY
+            <div className="grid grid-cols-2 gap-4 h-full">
+              {mediaProjects.map((project, idx) => (
+                <div key={idx} className="relative rounded-xl overflow-hidden border border-white/10 group shadow-lg aspect-video bg-[#1a1a1a]">
+                  <img src={project.img} alt={project.title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Play size={16} className="text-white fill-white ml-1" />
                     </div>
-                    <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-[10px] font-bold text-white uppercase tracking-wide">{project.title}</div>
                   </div>
-                ))}
-             </div>
+                  <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-[10px] font-bold text-white uppercase tracking-wide">{project.title}</div>
+                </div>
+              ))}
+            </div>
           ) : isContent ? (
-             // CONTENT CREATION GRID
-             <div className="grid grid-cols-2 gap-4 h-full content-center">
-                {contentPosts.map((post, idx) => (
-                  <div key={idx} className="bg-[#2a2a2a] p-4 rounded-xl border border-white/5 hover:border-[#71CAC2]/50 transition-all group hover:-translate-y-1">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="p-2 bg-[#333] rounded-full text-[#71CAC2]">{post.icon}</div>
-                      <Share2 size={14} className="text-gray-500" />
-                    </div>
-                    <h4 className="font-bold text-white text-sm mb-1">{post.title}</h4>
-                    <div className="text-xs text-gray-400">{post.likes} Engagements</div>
-                    <div className="mt-3 h-1 w-full bg-gray-700 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#71CAC2] w-2/3"></div>
-                    </div>
+            // CONTENT CREATION GRID
+            <div className="grid grid-cols-2 gap-4 h-full content-center">
+              {contentPosts.map((post, idx) => (
+                <div key={idx} className="bg-[#2a2a2a] p-4 rounded-xl border border-white/5 hover:border-[#71CAC2]/50 transition-all group hover:-translate-y-1">
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="p-2 bg-[#333] rounded-full text-[#71CAC2]">{post.icon}</div>
+                    <Share2 size={14} className="text-gray-500" />
                   </div>
-                ))}
-             </div>
+                  <h4 className="font-bold text-white text-sm mb-1">{post.title}</h4>
+                  <div className="text-xs text-gray-400">{post.likes} Engagements</div>
+                  <div className="mt-3 h-1 w-full bg-gray-700 rounded-full overflow-hidden">
+                    <div className="h-full bg-[#71CAC2] w-2/3"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : isMarketing ? (
             <div className="grid grid-cols-2 gap-4 h-full">
               {marketingCampaigns.map((campaign, idx) => (
@@ -528,140 +585,160 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
                     alt={campaign.title} 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end justify-center p-4">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items=end justify-center p-4">
                     <span className="text-white font-bold text-center text-xs md:text-sm uppercase tracking-widest border-b border-[#71CAC2] pb-1">{campaign.title}</span>
                   </div>
                 </div>
               ))}
             </div>
           ) : isAppDev ? (
+            // APP DEV MOCKUPS
             <div className="grid grid-cols-3 gap-2 sm:gap-4 h-full items-center">
-              {/* APP DEV MOCKUPS (Same as before) */}
               <div className="relative group flex flex-col items-center">
                 <div className="relative w-full aspect-[9/19] border-[4px] border-gray-800 rounded-2xl overflow-hidden bg-[#f0f0f0] shadow-2xl transform group-hover:-translate-y-2 transition-transform duration-500">
-                   <div className="bg-white p-2 flex items-center justify-between shadow-sm">
-                      <div className="w-4 h-4 bg-orange-500 rounded-full"></div>
-                      <span className="text-[6px] font-bold text-gray-600">TASTY EATS</span>
-                   </div>
-                   <div className="relative w-full h-3/4 bg-gray-200 overflow-hidden">
-                      <div className="absolute top-1/4 left-0 w-full h-1 bg-white"></div>
-                      <div className="absolute top-2/4 left-0 w-full h-1 bg-white"></div>
-                      <div className="absolute top-0 left-1/3 h-full w-1 bg-white"></div>
-                      <div className="absolute top-0 left-2/3 h-full w-1 bg-white"></div>
-                      <div className="absolute top-[22%] left-0 w-4 h-4 bg-orange-500 rounded-full flex items-center justify-center animate-ride z-10">
-                         <Bike size={10} className="text-white" />
+                  <div className="bg-white p-2 flex items-center justify-between shadow-sm">
+                    <div className="w-4 h-4 bg-orange-500 rounded-full"></div>
+                    <span className="text-[6px] font-bold text-gray-600">TASTY EATS</span>
+                  </div>
+                  <div className="relative w-full h-3/4 bg-gray-200 overflow-hidden">
+                    <div className="absolute top-1/4 left-0 w-full h-1 bg-white"></div>
+                    <div className="absolute top-2/4 left-0 w-full h-1 bg-white"></div>
+                    <div className="absolute top-0 left-1/3 h-full w-1 bg-white"></div>
+                    <div className="absolute top-0 left-2/3 h-full w-1 bg-white"></div>
+                    <div className="absolute top-[22%] left-0 w-4 h-4 bg-orange-500 rounded-full flex items-center justify-center animate-ride z-10">
+                      <Bike size={10} className="text-white" />
+                    </div>
+                    <div className="absolute top-1/2 left-2/3 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center z-0">
+                      <MapPin size={10} className="text-white" />
+                    </div>
+                  </div>
+                  <div className="absolute bottom-0 w-full bg-white p-2 rounded-t-xl shadow-lg">
+                    <div className="h-1 w-8 bg-gray-300 rounded mx-auto mb-2"></div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-gray-200 rounded-full"></div>
+                      <div className="space-y-1">
+                        <div className="h-1 w-12 bg-gray-800 rounded"></div>
+                        <div className="h-1 w-8 bg-gray-400 rounded"></div>
                       </div>
-                      <div className="absolute top-1/2 left-2/3 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center z-0">
-                         <MapPin size={10} className="text-white" />
-                      </div>
-                   </div>
-                   <div className="absolute bottom-0 w-full bg-white p-2 rounded-t-xl shadow-lg animate-pulse">
-                      <div className="h-1 w-8 bg-gray-300 rounded mx-auto mb-2"></div>
-                      <div className="flex items-center gap-2">
-                         <div className="w-6 h-6 bg-gray-200 rounded-full"></div>
-                         <div className="space-y-1">
-                           <div className="h-1 w-12 bg-gray-800 rounded"></div>
-                           <div className="h-1 w-8 bg-gray-400 rounded"></div>
-                         </div>
-                      </div>
-                   </div>
+                    </div>
+                  </div>
                 </div>
                 <span className="mt-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#71CAC2] text-center">Food Delivery</span>
               </div>
+
               <div className="relative group flex flex-col items-center">
                 <div className="relative w-full aspect-[9/19] border-[4px] border-gray-800 rounded-2xl overflow-hidden bg-pink-50 shadow-2xl transform group-hover:-translate-y-2 transition-transform duration-500">
-                   <div className="bg-white/50 p-2 flex justify-center shadow-sm">
-                      <span className="text-[6px] font-bold text-pink-400">FLOW TRACKER</span>
-                   </div>
-                   <div className="flex flex-col items-center justify-center h-3/4">
-                      <div className="w-16 h-16 rounded-full border-4 border-pink-200 flex items-center justify-center relative animate-spin-slow">
-                         <div className="w-12 h-12 rounded-full bg-pink-400 flex items-center justify-center text-white text-[8px] font-bold shadow-lg animate-pulse">Day 14</div>
-                         <div className="absolute -top-1 left-1/2 w-2 h-2 bg-pink-600 rounded-full"></div>
-                      </div>
-                      <div className="mt-4 flex gap-1">
-                         {[1,2,3].map(i => <div key={i} className="w-4 h-4 bg-white rounded-full shadow flex items-center justify-center"><Heart size={6} className="text-pink-300"/></div>)}
-                      </div>
-                   </div>
-                   <div className="absolute bottom-0 w-full p-2">
-                      <div className="w-full h-6 bg-pink-200 rounded-lg flex items-center justify-center text-[6px] text-pink-600 font-bold">Log Symptoms</div>
-                   </div>
+                  <div className="bg-white/50 p-2 flex justify-center shadow-sm">
+                    <span className="text-[6px] font-bold text-pink-400">FLOW TRACKER</span>
+                  </div>
+                  <div className="flex flex-col items-center justify-center h-3/4">
+                    <div className="w-16 h-16 rounded-full border-4 border-pink-200 flex items-center justify-center relative animate-spin-slow">
+                      <div className="w-12 h-12 rounded-full bg-pink-400 flex items-center justify-center text-white text-[8px] font-bold shadow-lg animate-pulse">Day 14</div>
+                      <div className="absolute -top-1 left-1/2 w-2 h-2 bg-pink-600 rounded-full"></div>
+                    </div>
+                    <div className="mt-4 flex gap-1">
+                      {[1,2,3].map(i => (
+                        <div key={i} className="w-4 h-4 bg-white rounded-full shadow flex items-center justify-center">
+                          <Heart size={6} className="text-pink-300"/>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="absolute bottom-0 w-full p-2">
+                    <div className="w-full h-6 bg-pink-200 rounded-lg flex items-center justify-center text-[6px] text-pink-600 font-bold">Log Symptoms</div>
+                  </div>
                 </div>
                 <span className="mt-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#71CAC2] text-center">Period Tracker</span>
               </div>
+
               <div className="relative group flex flex-col items-center">
                 <div className="relative w-full aspect-[9/19] border-[4px] border-gray-800 rounded-2xl overflow-hidden bg-gray-900 shadow-2xl transform group-hover:-translate-y-2 transition-transform duration-500">
-                   <div className="w-full h-full bg-[url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=80')] bg-cover bg-center relative">
-                      <div className="absolute inset-0 bg-[linear-gradient(rgba(113,202,194,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(113,202,194,0.1)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/3 animate-float-ar">
-                         <Armchair size={32} className="text-white drop-shadow-2xl fill-[#71CAC2]/50" />
-                      </div>
-                      <div className="absolute inset-4 border-2 border-dashed border-white/50 rounded-lg flex items-center justify-center">
-                         <Scan size={16} className="text-white animate-pulse" />
-                      </div>
-                   </div>
-                   <div className="absolute bottom-4 left-0 w-full flex justify-center gap-2 px-2">
-                      <div className="w-6 h-6 bg-white rounded-full shadow-lg"></div>
-                      <div className="w-6 h-6 bg-[#71CAC2] rounded-full shadow-lg border-2 border-white"></div>
-                      <div className="w-6 h-6 bg-gray-800 rounded-full shadow-lg border-2 border-white/20"></div>
-                   </div>
+                  <div className="w-full h-full bg-[url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=80')] bg-cover bg-center relative">
+                    <div className="absolute inset-0 bg-[linear-gradient(rgba(113,202,194,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(113,202,194,0.1)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/3 animate-float-ar">
+                      <Armchair size={32} className="text-white drop-shadow-2xl fill-[#71CAC2]/50" />
+                    </div>
+                    <div className="absolute inset-4 border-2 border-dashed border-white/50 rounded-lg flex items-center justify-center">
+                      <Scan size={16} className="text-white animate-pulse" />
+                    </div>
+                  </div>
+                  <div className="absolute bottom-4 left-0 w-full flex justify-center gap-2 px-2">
+                    <div className="w-6 h-6 bg-white rounded-full shadow-lg"></div>
+                    <div className="w-6 h-6 bg-[#71CAC2] rounded-full shadow-lg border-2 border-white"></div>
+                    <div className="w-6 h-6 bg-gray-800 rounded-full shadow-lg border-2 border-white/20"></div>
+                  </div>
                 </div>
                 <span className="mt-4 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[#71CAC2] text-center">Interior AR</span>
               </div>
             </div>
           ) : isAutomation ? (
-             <div className="relative rounded-xl overflow-hidden border border-white/10 group shadow-2xl aspect-video bg-[#151515] flex flex-col items-center justify-center p-8">
-               {/* AUTOMATION VISUALIZATION (Same as before) */}
-               <div className="w-full max-w-lg flex items-center justify-between relative z-10">
-                  <div className="flex flex-col items-center gap-2">
-                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10">
-                        <User size={24} />
-                        <div className="absolute inset-0 rounded-full bg-[#71CAC2] opacity-20 animate-ping-slow"></div>
-                     </div>
-                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">New Lead</span>
+            // AUTOMATION VISUALIZATION
+            <div className="relative rounded-xl overflow-hidden border border-white/10 group shadow-2xl aspect-video bg-[#151515] flex flex-col items-center justify-center p-8">
+              <div className="w-full max-w-lg flex items-center justify-between relative z-10">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10">
+                    <User size={24} />
+                    <div className="absolute inset-0 rounded-full bg-[#71CAC2] opacity-20 animate-ping-slow"></div>
                   </div>
-                  <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden"><div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow"></div></div>
-                  <div className="flex flex-col items-center gap-2">
-                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10"><Mail size={24} /></div>
-                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Email Sent</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">New Lead</span>
+                </div>
+                <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden">
+                  <div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow"></div>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10">
+                    <Mail size={24} />
                   </div>
-                  <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden"><div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow" style={{ animationDelay: '0.5s' }}></div></div>
-                  <div className="flex flex-col items-center gap-2">
-                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10"><Activity size={24} /></div>
-                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">CRM Sync</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Email Sent</span>
+                </div>
+                <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden">
+                  <div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow" style={{ animationDelay: '0.5s' }}></div>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10">
+                    <Activity size={24} />
                   </div>
-                  <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden"><div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow" style={{ animationDelay: '1s' }}></div></div>
-                  <div className="flex flex-col items-center gap-2">
-                     <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10"><Database size={24} /></div>
-                     <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Data Stored</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">CRM Sync</span>
+                </div>
+                <div className="flex-1 h-1 bg-[#333] relative mx-2 rounded overflow-hidden">
+                  <div className="absolute top-0 left-0 h-full w-1/3 bg-[#71CAC2] animate-flow" style={{ animationDelay: '1s' }}></div>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-white/10 flex items-center justify-center text-white shadow-lg relative z-10">
+                    <Database size={24} />
                   </div>
-               </div>
-               <div className="mt-12 text-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#71CAC2]/10 border border-[#71CAC2]/20 text-[#71CAC2] text-xs font-bold uppercase">
-                     <div className="w-2 h-2 rounded-full bg-[#71CAC2] animate-pulse"></div>
-                     System Active
-                  </div>
-                  <p className="text-gray-500 text-sm mt-4 max-w-md mx-auto">Visualizing your automated workflow: capturing leads, nurturing prospects, and organizing data 24/7 without manual input.</p>
-               </div>
-             </div>
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Data Stored</span>
+                </div>
+              </div>
+              <div className="mt-12 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#71CAC2]/10 border border-[#71CAC2]/20 text-[#71CAC2] text-xs font-bold uppercase">
+                  <div className="w-2 h-2 rounded-full bg-[#71CAC2] animate-pulse"></div>
+                  System Active
+                </div>
+                <p className="text-gray-500 text-sm mt-4 max-w-md mx-auto">
+                  Visualizing your automated workflow: capturing leads, nurturing prospects, and organizing data 24/7 without manual input.
+                </p>
+              </div>
+            </div>
           ) : (
-            // DEFAULT VIDEO (Fallback)
+            // DEFAULT VIDEO
             <div className="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl group bg-black aspect-video flex items-center justify-center">
-               <video 
-                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-                 autoPlay 
-                 muted 
-                 loop 
-                 playsInline
-                 poster="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&q=80"
-               >
-                 <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
-                 Your browser does not support the video tag.
-               </video>
-               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 shadow-[0_0_30px_rgba(113,202,194,0.3)]">
-                    <Play size={32} className="text-white fill-white ml-1" />
-                  </div>
-               </div>
+              <video 
+                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+                autoPlay 
+                muted 
+                loop 
+                playsInline
+                poster="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&q=80"
+              >
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 shadow-[0_0_30px_rgba(113,202,194,0.3)]">
+                  <Play size={32} className="text-white fill-white ml-1" />
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -732,7 +809,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
 }
 
 // --- PAGES ---
-
 function HomePage({ navigate, viewService }) {
   return (
     <>
@@ -883,59 +959,128 @@ function HomePage({ navigate, viewService }) {
   );
 }
 
+// --- ABOUT PAGE ---
 function AboutPage() {
-  // Team data with LinkedIn URLs
   const team = [
-    { name: "Neha Sawant", role: "Founder & CEO", desc: "Visionary leader with deep experience in marketing strategy and brand building.", linkedin: "https://in.linkedin.com/in/neha-sawant-2322312a7" },
-    { name: "Rohant Pawar", role: "Co-Founder", desc: "Drives technological operations and performance marketing strategies.", linkedin: "https://in.linkedin.com/in/rohant-pawar" },
-    { name: "Aishwarya Joshi", role: "Senior Graphic Designer", desc: "Crafts visual storytelling that aligns with modern luxury and authenticity.", linkedin: "https://in.linkedin.com/in/aishwarya-joshi-791678210" },
-    { name: "Sakshi Sakure", role: "Senior UI/UX Designer", desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric.", linkedin: "https://in.linkedin.com/in/sakshi-sakure-48b16b24b" }
+    { 
+      name: "Neha Sawant", 
+      role: "Founder & CEO", 
+      desc: "Visionary leader with deep experience in marketing strategy and brand building.", 
+      linkedin: "https://in.linkedin.com/in/neha-sawant-2322312a7" 
+    },
+    { 
+      name: "Rohant Pawar", 
+      role: "Co-Founder", 
+      desc: "Drives technological operations and performance marketing strategies.", 
+      linkedin: "https://in.linkedin.com/in/rohant-pawar" 
+    },
+    { 
+      name: "Aishwarya Joshi", 
+      role: "Senior Graphic Designer", 
+      desc: "Crafts visual storytelling that aligns with modern luxury and authenticity.", 
+      linkedin: "https://in.linkedin.com/in/aishwarya-joshi-791678210" 
+    },
+    { 
+      name: "Sakshi Sakure", 
+      role: "Senior UI/UX Designer", 
+      desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric.", 
+      linkedin: "https://in.linkedin.com/in/sakshi-sakure-48b16b24b" 
+    }
   ];
 
   return (
-    <div className="py-24 px-6">
+    <div className="py-24 px-6 bg-[#202020]">
       <div className="max-w-7xl mx-auto">
+        {/* Header */}
         <Reveal>
           <div className="text-center max-w-3xl mx-auto mb-24">
-            <h1 className="font-montserrat font-bold text-4xl md:text-6xl mb-8">Meet The Leadership</h1>
+            <h1 className="font-montserrat font-bold text-4xl md:text-6xl mb-8">
+              Meet The Leadership
+            </h1>
             <p className="text-xl text-gray-300 font-light">
-              Combining creative flair with analytical rigor. We believe in "Growing Together."
+              Combining creative flair with analytical rigor. We believe in{" "}
+              <span className="font-semibold text-white">Growing Together.</span>
             </p>
           </div>
         </Reveal>
 
+        {/* Team Grid – no TeamCard, just inline cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-32">
           {team.map((member, i) => (
-            <Reveal key={i} delay={i * 200}>
-               <TeamCard {...member} />
+            <Reveal key={member.name} delay={i * 150}>
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-[#2a2a2a] p-8 rounded border border-white/5 text-center hover:border-[#71CAC2] transition-all duration-500 group hover:-translate-y-2 hover:shadow-xl block cursor-pointer"
+              >
+                <div className="w-28 h-28 bg-[#202020] rounded-full mx-auto mb-6 flex items-center justify-center text-gray-600 group-hover:text-[#71CAC2] transition-colors duration-300 border border-white/5 group-hover:border-[#71CAC2]/30 relative">
+                  <User size={48} />
+                  <div className="absolute bottom-0 right-0 bg-[#0077B5] p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <Linkedin size={14} className="text-white" />
+                  </div>
+                </div>
+                <h3 className="font-montserrat font-bold text-xl text-white mb-1">
+                  {member.name}
+                </h3>
+                <p className="text-[#71CAC2] text-xs uppercase font-bold mb-5 tracking-wider">
+                  {member.role}
+                </p>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  {member.desc}
+                </p>
+              </a>
             </Reveal>
           ))}
         </div>
 
+        {/* Philosophy Block */}
         <Reveal>
           <div className="bg-[#1a1a1a] p-12 rounded-lg border border-white/5 flex flex-col md:flex-row gap-16 items-center shadow-2xl hover:shadow-[0_0_40px_rgba(113,202,194,0.1)] transition-shadow duration-500">
-             <div className="md:w-1/2">
-               <h2 className="font-montserrat font-bold text-3xl mb-8">Our Philosophy</h2>
-               <div className="space-y-8">
-                 {[
-                   { title: "Honesty & Integrity", desc: "We serve with transparency in every interaction." },
-                   { title: "Value Beyond Contract", desc: "We always aim to deliver more than what is expected." },
-                   { title: "Long-Term Collaboration", desc: "We approach each client as a partner, not a transaction." }
-                 ].map((item, i) => (
-                   <div key={i} className="flex gap-6 group">
-                     <div className="w-12 h-12 bg-[#2a2a1a] rounded-full flex items-center justify-center text-[#71CAC2] font-bold text-xl group-hover:bg-[#71CAC2] group-hover:text-[#202020] transition-colors duration-300">{i+1}</div>
-                     <div>
-                       <h4 className="font-bold text-lg text-white group-hover:text-[#71CAC2] transition-colors">{item.title}</h4>
-                       <p className="text-gray-400 text-sm mt-1">{item.desc}</p>
-                     </div>
-                   </div>
-                 ))}
-               </div>
-             </div>
-             <div className="md:w-1/2 relative h-80 w-full bg-[#202020] rounded flex items-center justify-center border border-[#71CAC2]/30 overflow-hidden group">
-                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-20 group-hover:opacity-30 group-hover:scale-110 transition-all duration-700"></div>
-                <h3 className="relative font-montserrat font-bold text-5xl text-white mix-blend-overlay">ROI + DA</h3>
-             </div>
+            {/* Left – Text */}
+            <div className="md:w-1/2">
+              <h2 className="font-montserrat font-bold text-3xl mb-8">
+                Our Philosophy
+              </h2>
+              <div className="space-y-8">
+                {[
+                  { 
+                    title: "Honesty & Integrity", 
+                    desc: "We serve with transparency in every interaction." 
+                  },
+                  { 
+                    title: "Value Beyond Contract", 
+                    desc: "We always aim to deliver more than what is expected." 
+                  },
+                  { 
+                    title: "Long-Term Collaboration", 
+                    desc: "We approach each client as a partner, not a transaction." 
+                  }
+                ].map((item, i) => (
+                  <div key={item.title} className="flex gap-6 group">
+                    <div className="w-12 h-12 bg-[#2a2a1a] rounded-full flex items-center justify-center text-[#71CAC2] font-bold text-xl group-hover:bg-[#71CAC2] group-hover:text-[#202020] transition-colors duration-300">
+                      {i + 1}
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-lg text-white group-hover:text-[#71CAC2] transition-colors">
+                        {item.title}
+                      </h4>
+                      <p className="text-gray-400 text-sm mt-1">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right – Visual */}
+            <div className="md:w-1/2 relative h-80 w-full bg-[#202020] rounded flex items-center justify-center border border-[#71CAC2]/30 overflow-hidden group">
+              <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-20 group-hover:opacity-30 group-hover:scale-110 transition-all duration-700"></div>
+              <h3 className="relative font-montserrat font-bold text-5xl text-white mix-blend-overlay">
+                ROI + DA
+              </h3>
+            </div>
           </div>
         </Reveal>
       </div>
@@ -981,7 +1126,7 @@ function StoryPage() {
   );
 }
 
-function WorkPage({ viewService, navigate }) { // Receive viewService and navigate as props
+function WorkPage({ viewService, navigate }) {
   const services = [
     {
       category: "Media Production",
@@ -1075,7 +1220,7 @@ function WorkPage({ viewService, navigate }) { // Receive viewService and naviga
             
             <div className="mt-16 text-center relative z-10">
               <button 
-                onClick={() => navigate('contact')} // Correctly redirect to Contact Page
+                onClick={() => navigate('contact')}
                 className="bg-[#71CAC2] text-[#202020] px-10 py-5 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-all hover:scale-105 transform duration-300 shadow-[0_0_30px_rgba(113,202,194,0.3)]"
               >
                 Book A Strategy Call
@@ -1089,7 +1234,6 @@ function WorkPage({ viewService, navigate }) { // Receive viewService and naviga
 }
 
 function ClientsPage() {
-  // Updated Clients Data with Links
   const techPartners = [
     { name: "IXO Labs Pvt. Ltd.", url: "https://ixolabs.io/" },
     { name: "INE Infotech", url: "https://www.ineinfotech.com/" }
@@ -1114,7 +1258,6 @@ function ClientsPage() {
     { name: "Thorat Hospital", url: "https://www.thorathospitalmoshi.com/" }
   ];
 
-  // Helper to render client card
   const renderClientCard = (partner, i) => (
     <Reveal key={i} delay={i * 100}>
       <a 
@@ -1212,8 +1355,6 @@ function AiChatPage() {
             ...newChatHistory
               .filter((msg, index) => !(index === 0 && msg.type === 'bot')) // Remove initial welcome message
               .map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', content: m.text }))
-              // IMPORTANT: Auto-heal logic. If two messages have the same role in a row, remove the previous one.
-              // This fixes the 400 error if a previous API call failed and left two 'user' messages.
               .filter((msg, index, arr) => {
                  if (index === 0) return true;
                  return msg.role !== arr[index - 1].role;
@@ -1258,11 +1399,7 @@ function AiChatPage() {
         >
            {chat.map((msg, i) => (
              <div key={i} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 duration-300`}>
-               <div className={`max-w-[85%] p-4 sm:p-5 rounded-2xl text-sm leading-relaxed shadow-md ${
-                 msg.type === 'user' 
-                 ? 'bg-[#71CAC2] text-[#202020] font-medium rounded-tr-none' 
-                 : 'bg-[#333] text-white border border-white/10 rounded-tl-none'
-               }`}>
+               <div className={`max-w-[85%] p-4 sm:p-5 rounded-2xl text-sm leading-relaxed shadow-md ${msg.type === 'user' ? 'bg-[#71CAC2] text-[#202020] font-medium rounded-tr-none' : 'bg-[#333] text-white border border-white/10 rounded-tl-none'}`}>
                  {msg.text}
                </div>
              </div>
@@ -1549,9 +1686,7 @@ function ContactPage() {
   );
 }
 
-
 // --- HELPER COMPONENTS ---
-
 function ServiceCard({ icon, title, desc, onClick }) { 
   return (
     <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2]/50 transition-all group h-full hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl flex flex-col justify-between">
