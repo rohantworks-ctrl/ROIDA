@@ -1743,4 +1743,4 @@ function TimelineItem({ year, title, desc }) {
       </div>
     </Reveal>
   );
-}
+} 
