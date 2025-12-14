@@ -52,7 +52,7 @@ import {
 
 // --- IMAGE IMPORTS ---
 import logoImg from "./assets/RoidaPrimarylogo.png";
-import asjDesignerImg from "./assets/ASJDesigner.png";
+import asjDesignerImg from "./assets/asjDesigner.png";
 
 
 // --- CONFIG ---
