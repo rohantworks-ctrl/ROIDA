@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Markdown from "react-markdown";;
 import { 
   ArrowRight, 
   Menu, 
@@ -10,49 +11,53 @@ import {
   ChevronRight, 
   ChevronLeft,
   Send,
-  Shield,
-  Briefcase,
-  Mail,
-  MapPin,
-  Activity,
-  Video,
-  Layout,
-  Zap,
-  User,
-  TrendingUp,
-  CheckCircle,
-  Phone,
-  Loader,
-  Film,
-  Layers,
-  Image as ImageIcon,
+  Shield, 
+  Briefcase, 
+  Mail, 
+  MapPin, 
+  Activity, 
+  Video, 
+  Layout, 
+  Zap, 
+  User, 
+  TrendingUp, 
+  CheckCircle, 
+  Phone, 
+  Loader, 
+  Film, 
+  Layers, 
+  Image as ImageIcon, 
   ExternalLink, 
-  Palette,
-  Smartphone,
-  Map,
-  Bike,
-  Calendar,
-  Heart,
-  Armchair,
-  Scan,
+  Palette, 
+  Smartphone, 
+  Map, 
+  Bike, 
+  Calendar, 
+  Heart, 
+  Armchair, 
+  Scan, 
   Database, 
-  MessageCircle,
-  Camera,
-  Mic,
-  PenTool,
-  FileText,
-  Share2,
-  Linkedin
+  MessageCircle, 
+  Camera, 
+  Mic, 
+  PenTool, 
+  FileText, 
+  Share2, 
+  Linkedin,
+  Instagram,
+  Target,
+  BarChart2,
+  RefreshCw
 } from 'lucide-react';
 
-import { FaLinkedinIn, FaInstagram, FaWhatsapp } from "react-icons/fa";
-
 // --- IMAGE IMPORTS ---
-import logoImg from './assets/RoidaPrimarylogo.png';
-import asjDesignerImg from './assets/ASJdesigner.png';
+import logoImg from "./assets/RoidaPrimarylogo.png";
+import asjDesignerImg from "./assets/asjDesigner.png";
+
 
 // --- CONFIG ---
-const API_KEY = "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";
+const API_KEY = import.meta.env.VITE_PERPLEXITY_API_KEY;
+;
 
 // --- CUSTOM HOOK FOR SCROLL REVEALS ---
 const useReveal = () => {
@@ -144,7 +149,7 @@ const GlobalStyles = () => (
       transform: scale(1.05);
     }
     
-    /* Utility Animations for App Mockups */
+    /* Utility Animations */
     @keyframes ride {
       0% { transform: translateX(-20px); }
       100% { transform: translateX(120px); }
@@ -169,7 +174,6 @@ const GlobalStyles = () => (
       animation: float-ar 3s ease-in-out infinite;
     }
 
-    /* Automation Flow Animation */
     @keyframes flow-line {
       0% { width: 0; opacity: 0; left: 0; }
       50% { opacity: 1; }
@@ -177,6 +181,16 @@ const GlobalStyles = () => (
     }
     .animate-flow {
       animation: flow-line 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    
+    @keyframes move-right {
+      0% { left: 0; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { left: 100%; opacity: 0; }
+    }
+    .animate-move-right {
+      animation: move-right 3s linear infinite;
     }
     
     @keyframes ping-delay {
@@ -194,215 +208,708 @@ const GlobalStyles = () => (
   `}</style>
 );
 
-// --- MAIN APP ---
-export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [selectedService, setSelectedService] = useState(null); 
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    setIsMobileMenuOpen(false);
-  }, [currentPage]);
-
-  // Helper to open the hidden service details page
-  const viewService = (serviceData) => {
-    setSelectedService(serviceData);
-    setCurrentPage('service-details');
-  };
-
-  const renderPage = () => {
-    switch(currentPage) {
-      case 'home': return <HomePage navigate={setCurrentPage} viewService={viewService} />;
-      case 'about': return <AboutPage />;
-      case 'story': return <StoryPage />;
-      case 'work': return <WorkPage viewService={viewService} navigate={setCurrentPage} />;
-      case 'clients': return <ClientsPage />;
-      case 'roida-ai': return <AiChatPage />;
-      case 'contact': return <ContactPage />;
-      case 'service-details': return <ServiceDetailsPage service={selectedService} onBack={() => setCurrentPage('work')} navigate={setCurrentPage} />;
-      default: return <HomePage navigate={setCurrentPage} viewService={viewService} />;
-    }
-  };
-
+// --- HELPER COMPONENTS ---
+function ServiceCard({ icon, title, desc, onClick }) { 
   return (
-    <div className="min-h-screen flex flex-col bg-[#202020] text-white">
-      <GlobalStyles />
-      
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 w-full glass-panel transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
-          <div 
-            className="flex items-center gap-3 cursor-pointer group" 
-            onClick={() => setCurrentPage('home')}
-          >
-            <img 
-              src={logoImg} 
-              alt="Roida Media Logo" 
-              className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
-            />
-          </div>
-
-          <div className="hidden lg:flex items-center gap-8">
-            {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI'].map((item) => (
-              <button
-                key={item}
-                onClick={() => setCurrentPage(item.toLowerCase().replace(' ', '-'))}
-                className={`text-xs font-bold uppercase tracking-widest hover:text-[#71CAC2] transition-colors relative group ${currentPage === item.toLowerCase().replace(' ', '-') ? 'text-[#71CAC2]' : 'text-gray-300'}`}
-              >
-                {item}
-                <span className="absolute -bottom-2 left-0 w-0 h-0.5 bg-[#71CAC2] transition-all duration-300 group-hover:w-full"></span>
-              </button>
-            ))}
-            <button 
-              onClick={() => setCurrentPage('contact')}
-              className="bg-[#71CAC2] text-[#202020] px-6 py-3 rounded-sm font-bold text-xs uppercase tracking-widest hover:bg-white transition-all shadow-lg shadow-[#71CAC2]/20 hover:shadow-white/20 transform hover:-translate-y-1"
-            >
-              Start Growth
-            </button>
-          </div>
-
-          <button 
-            className="lg:hidden text-white p-2"
-            onClick={() => setIsMobileMenuOpen(true)}
-          >
-            <Menu size={28} />
-          </button>
+    <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2]/50 transition-all group h-full hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl flex flex-col justify-between">
+      <div>
+        <div className="mb-8 p-5 bg-[#202020] rounded inline-flex group-hover:text-[#71CAC2] transition-colors duration-300 shadow-inner">
+          {icon}
         </div>
-      </nav>
-
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-[60] bg-[#202020] flex flex-col p-8 animate-in slide-in-from-right duration-500">
-          <div className="flex justify-between items-center mb-12">
-             <span className="font-montserrat font-bold text-2xl text-[#71CAC2]">MENU</span>
-             <button onClick={() => setIsMobileMenuOpen(false)}><X size={32} className="text-white hover:text-[#71CAC2] transition-colors" /></button>
-          </div>
-          <div className="flex flex-col gap-8">
-            {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI', 'Contact'].map((item, idx) => (
-              <button
-                key={item}
-                onClick={() => {
-                    setCurrentPage(item.toLowerCase().replace(' ', '-'));
-                    setIsMobileMenuOpen(false);
-                }}
-                className="text-3xl font-montserrat font-bold text-left hover:text-[#71CAC2] transition-all transform hover:translate-x-4"
-                style={{ transitionDelay: `${idx * 50}ms` }}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <main className="flex-grow">
-        {renderPage()}
-      </main>
-
-      {/* Footer (Visible on all pages except AI Chat) */}
-      {currentPage !== 'roida-ai' && (
-        <footer className="bg-[#151515] border-t border-white/10 pt-20 pb-10">
-          <Reveal>
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-                
-                {/* Logo & About */}
-                <div className="col-span-1 md:col-span-2">
-                  <div className="flex items-center gap-2 mb-6">
-                    <img 
-                      src={logoImg}
-                      alt="Roida Media Logo"
-                      className="h-12 w-auto object-contain"
-                    />
-                  </div>
-
-                  <p className="text-gray-400 leading-relaxed max-w-md mb-6">
-                    Inspired by luxury, driven by purpose. We help brands grow with honesty,
-                    quality, and long-term partnership.
-                  </p>
-
-                  {/* SOCIAL ICONS */}
-                  <div className="flex gap-4 mt-4">
-
-                    {/* LinkedIn */}
-                    <a 
-                      href="https://linkedin.com/company/roida-media"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
-                    >
-                      <FaLinkedinIn size={18}/>
-                    </a>
-
-                    {/* Instagram */}
-                    <a 
-                      href="https://www.instagram.com/roidamedia/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
-                    >
-                      <FaInstagram size={18}/>
-                    </a>
-
-                    {/* Whatsapp */}
-                    <a 
-                      href="https://wa.me/918080261608?text=Hi,%20can%20you%20provide%20more%20details?"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
-                    >
-                      <FaWhatsapp size={18}/>
-                    </a>
-
-                    {/* Email */}
-                    <a 
-                      href="mailto:enquiry@roida.in"
-                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
-                    >
-                      <Mail size={18}/>
-                    </a>
-
-                  </div>
-                </div>
-
-                {/* Company Links */}
-                <div>
-                  <h4 className="font-montserrat font-bold text-white mb-6">Company</h4>
-                  <ul className="space-y-3 text-gray-400 text-sm">
-                    <li onClick={() => setCurrentPage('about')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Leadership</li>
-                    <li onClick={() => setCurrentPage('story')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Story</li>
-                    <li onClick={() => setCurrentPage('clients')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Partners</li>
-                  </ul>
-                </div>
-
-                {/* Services */}
-                <div>
-                  <h4 className="font-montserrat font-bold text-white mb-6">Services</h4>
-                  <ul className="space-y-3 text-gray-400 text-sm">
-                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Advanced Growth Systems</li>
-                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">AI Automation</li>
-                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Media Production</li>
-                  </ul>
-                </div>
-
-              </div>
-
-              {/* Bottom Credits */}
-              <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 font-montserrat">
-                <p>&copy; 2025 Roida Media. All Rights Reserved.</p>
-                <p className="mt-2 md:mt-0">Designed & Engineered in Pune, India.</p>
-              </div>
-
-            </div>
-          </Reveal>
-        </footer>
-      )}
+        <h3 className="text-2xl font-montserrat font-bold mb-4 text-white">{title}</h3>
+        <p className="text-gray-400 leading-relaxed text-base">
+          {desc}
+        </p>
+      </div>
+      <div 
+        onClick={onClick} 
+        className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 cursor-pointer"
+      >
+        LEARN MORE <ChevronRight size={16} className="ml-2" />
+      </div>
     </div>
   );
 }
 
-// --- SERVICE DETAILS PAGE ---
+function TeamCard({ name, role, desc, linkedin }) {
+  return (
+    <a 
+      href={linkedin} 
+      target="_blank" 
+      rel="noopener noreferrer"
+      className="bg-[#2a2a2a] p-8 rounded border border-white/5 text-center hover:border-[#71CAC2] transition-all duration-500 group hover:-translate-y-2 hover:shadow-xl block cursor-pointer"
+    >
+      <div className="w-28 h-28 bg-[#202020] rounded-full mx-auto mb-6 flex items-center justify-center text-gray-600 group-hover:text-[#71CAC2] transition-colors duration-300 border border-white/5 group-hover:border-[#71CAC2]/30 relative">
+        <User size={48} />
+        <div className="absolute bottom-0 right-0 bg-[#0077B5] p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <Linkedin size={14} className="text-white" />
+        </div>
+      </div>
+      <h3 className="font-montserrat font-bold text-xl text-white mb-1">{name}</h3>
+      <p className="text-[#71CAC2] text-xs uppercase font-bold mb-5 tracking-wider">{role}</p>
+      <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+    </a>
+  );
+}
+
+function TimelineItem({ year, title, desc }) {
+  return (
+    <Reveal className="relative">
+      <div className="hidden md:block absolute left-[-65px] top-1 w-5 h-5 bg-[#71CAC2] rounded-full border-4 border-[#202020] z-10 hover:scale-150 transition-transform duration-300 shadow-[0_0_15px_rgba(113,202,194,0.5)]"></div>
+      <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-10">
+        <span className="text-[#71CAC2] font-montserrat font-bold text-2xl w-32 flex-shrink-0 opacity-80 hover:opacity-100 transition-opacity">{year}</span>
+        <div className="group">
+          <h3 className="text-white font-bold text-xl mb-3 group-hover:text-[#71CAC2] transition-colors">{title}</h3>
+          <p className="text-gray-400 leading-relaxed text-lg">{desc}</p>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+// --- PAGE COMPONENTS ---
+
+function PremiumSystemDetailPage({ service, onBack, navigate }) {
+  if (!service) return null;
+
+  // Determine visualization type based on title keywords
+  const isPricing = service.title.includes("Pricing");
+  const isRevenue = service.title.includes("Revenue");
+  const isWinback = service.title.includes("Winback") || service.title.includes("Reactivation");
+  const isSuccess = service.title.includes("Success");
+  const isRetentionService = service.title === "Retention-as-a-Service";
+  const isRetention = (service.title.includes("Retention") || service.title.includes("Success")) && !isWinback && !isSuccess && !isRetentionService;
+  const isAI = service.title.includes("AI") || service.title.includes("Data") || service.title.includes("Funnel");
+  const isActivation = service.title.includes("Activation");
+  const isConversion = service.title.includes("Conversion") || service.title.includes("Psychology");
+  const isProductMarketing = service.title.includes("Product Marketing");
+  const isCLV = service.title.includes("CLV") || service.title.includes("Lifetime Value");
+  const isStrategy = !isRevenue && !isRetention && !isAI && !isActivation && !isConversion && !isWinback && !isPricing && !isSuccess && !isProductMarketing && !isCLV && !isRetentionService;
+
+  return (
+    <div className="min-h-screen bg-[#101010] py-24 px-6 animate-in fade-in slide-in-from-bottom-10 duration-700">
+      <div className="max-w-6xl mx-auto">
+        <button 
+          onClick={onBack}
+          className="group flex items-center gap-2 text-gray-400 hover:text-[#71CAC2] transition-colors mb-12 font-bold text-sm tracking-widest uppercase"
+        >
+          <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" /> Back to Ecosystems
+        </button>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          {/* Content Side */}
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#2a2a2a] border border-white/10 text-[#71CAC2] text-xs font-bold uppercase tracking-widest mb-6">
+              <Cpu size={14} /> Engineered System
+            </div>
+            <h1 className="font-montserrat font-bold text-4xl md:text-5xl mb-6 text-white leading-tight">
+              {service.title}
+            </h1>
+            <p className="text-xl text-gray-300 leading-relaxed mb-8">
+              {service.desc}
+            </p>
+            
+            <div className="space-y-6 mb-10">
+              {isCLV ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Map size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Lifecycle Mapping</h4>
+                      <p className="text-sm text-gray-400">Architecting the ideal path from first purchase to high-value advocate.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Layers size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Cross-Sell Matrix</h4>
+                      <p className="text-sm text-gray-400">Identify natural product adjacencies to systematically increase average order value.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Shield size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">VIP Engineering</h4>
+                      <p className="text-sm text-gray-400">Create exclusive tiers that psychologically incentivize higher spending and retention.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isAI ? (
+                // --- NEW AI PERSONALIZATION CONTENT ---
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Scan size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Behavioral Fingerprinting</h4>
+                      <p className="text-sm text-gray-400">We track 50+ data points in real-time to categorize visitor intent instantly.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Layers size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Liquid Content</h4>
+                      <p className="text-sm text-gray-400">Headlines, images, and CTAs that rewrite themselves to match the user's predicted desire.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Cpu size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Algo-Driven Offers</h4>
+                      <p className="text-sm text-gray-400">Presenting the exact right discount or bundle at the moment of highest conversion probability.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isProductMarketing ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Target size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Market Positioning</h4>
+                      <p className="text-sm text-gray-400">We define the unique narrative that separates your product from the noise.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Send size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Launch Architecture</h4>
+                      <p className="text-sm text-gray-400">A multi-channel roadmap designed to maximize day-one impact and momentum.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Briefcase size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Sales Enablement</h4>
+                      <p className="text-sm text-gray-400">Equipping your team with the battle cards, decks, and assets needed to close.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isPricing ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <TrendingUp size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Elasticity Modeling</h4>
+                      <p className="text-sm text-gray-400">Analyzing historical data to predict volume at different price points.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Layers size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Decoy Structuring</h4>
+                      <p className="text-sm text-gray-400">Creating pricing tiers that mathematically push users towards the highest margin option.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Activity size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">A/B Price Validation</h4>
+                      <p className="text-sm text-gray-400">Live testing of price points to scientifically determine the revenue peak.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isSuccess ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Activity size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Usage Telemetry</h4>
+                      <p className="text-sm text-gray-400">We track feature adoption to trigger timely support or praise.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <CheckCircle size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Milestone Automation</h4>
+                      <p className="text-sm text-gray-400">Celebrate user wins automatically to reinforce habit loops.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Shield size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Churn Pre-emption</h4>
+                      <p className="text-sm text-gray-400">Flag at-risk accounts before they churn based on login patterns.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isActivation ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Scan size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Friction Audit</h4>
+                      <p className="text-sm text-gray-400">We eliminate every unnecessary click between sign-up and value.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Zap size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">"Aha!" Acceleration</h4>
+                      <p className="text-sm text-gray-400">Drastically reduce time-to-value to lock in user engagement early.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <MessageSquare size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Lifecycle Nudges</h4>
+                      <p className="text-sm text-gray-400">Behavior-triggered messages that guide users back to the platform.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isConversion ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Scan size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Heuristic Analysis</h4>
+                      <p className="text-sm text-gray-400">Deep dive into user behavior to spot cognitive friction.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Cpu size={24} /> 
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Neuromarketing Triggers</h4>
+                      <p className="text-sm text-gray-400">Implementing urgency, scarcity, and social proof.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <BarChart2 size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">A/B Testing</h4>
+                      <p className="text-sm text-gray-400">Data-backed validation of the highest converting variant.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isWinback ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <User size={24} className="opacity-50" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Dormancy Audit</h4>
+                      <p className="text-sm text-gray-400">We analyze behavior to pinpoint exactly when and why users drop off.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Mail size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Value-Injection Offers</h4>
+                      <p className="text-sm text-gray-400">Strategic incentives deployed at the critical "winback" window.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <RefreshCw size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Re-Habituation</h4>
+                      <p className="text-sm text-gray-400">Post-return sequences designed to reintegrate users into the daily loop.</p>
+                    </div>
+                  </div>
+                </>
+              ) : isRetention ? (
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Shield size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Churn Risk Analysis</h4>
+                      <p className="text-sm text-gray-400">Predictive modeling to identify at-risk customers before they cancel.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Activity size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Loyalty Loops</h4>
+                      <p className="text-sm text-gray-400">Automated reward and appreciation sequences to reinforce habit.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <MessageSquare size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Feedback Synthesis</h4>
+                      <p className="text-sm text-gray-400">Closing the loop by turning customer feedback into visible product improvements.</p>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                // --- DEFAULT OR RETENTION-AS-A-SERVICE CONTENT ---
+                <>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Activity size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Diagnostic Phase</h4>
+                      <p className="text-sm text-gray-400">We analyze your current metrics to identify leaks and opportunities.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <Layers size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Integration</h4>
+                      <p className="text-sm text-gray-400">Seamlessly plugging into your existing stack (Shopify, CRM, Email).</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
+                      <TrendingUp size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-white mb-1">Optimization</h4>
+                      <p className="text-sm text-gray-400">Continuous testing to improve performance month over month.</p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <button 
+              onClick={() => navigate('contact')}
+              className="bg-[#71CAC2] text-[#202020] px-10 py-4 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-all shadow-lg hover:-translate-y-1"
+            >
+              Deploy This System
+            </button>
+          </div>
+
+          {/* Visualization Side */}
+          <div className="relative h-[500px] bg-[#1a1a1a] rounded-2xl border border-white/5 flex items-center justify-center overflow-hidden p-8 shadow-2xl">
+            {/* Background Grid */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+            
+            {isCLV && (
+              <div className="flex items-end gap-4 h-64 w-full max-w-sm px-8">
+                 {/* Bar 1 */}
+                 <div className="w-1/3 bg-gray-700 h-1/3 rounded-t relative group flex justify-center">
+                    <span className="absolute -top-6 text-xs text-gray-500">$100</span>
+                    <span className="absolute bottom-2 text-[10px] text-gray-400">Acquisition</span>
+                 </div>
+                 {/* Bar 2 */}
+                 <div className="w-1/3 bg-gray-600 h-1/2 rounded-t relative group flex justify-center">
+                    <span className="absolute -top-6 text-xs text-gray-500">$350</span>
+                    <span className="absolute bottom-2 text-[10px] text-gray-400">Expansion</span>
+                 </div>
+                 {/* Bar 3 */}
+                 <div className="w-1/3 bg-[#71CAC2] h-full rounded-t relative group flex justify-center shadow-[0_0_20px_rgba(113,202,194,0.3)]">
+                    <span className="absolute -top-6 text-sm font-bold text-[#71CAC2]">$1,200</span>
+                    <span className="absolute bottom-2 text-[10px] text-[#202020] font-bold">Engineered CLV</span>
+                 </div>
+              </div>
+            )}
+
+            {isProductMarketing && (
+              <div className="flex flex-col items-center gap-4 w-64">
+                <div className="w-full bg-gray-800 p-4 rounded-lg border border-white/10 flex items-center gap-3 relative z-10 shadow-lg">
+                   <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center border border-white/20">
+                     <Target size={16} className="text-gray-400" />
+                   </div>
+                   <div>
+                     <div className="text-xs text-gray-500 font-bold uppercase">Phase 1</div>
+                     <div className="text-sm font-bold text-gray-300">Definition</div>
+                   </div>
+                </div>
+                <ArrowRight size={20} className="text-gray-600 rotate-90" />
+                <div className="w-full bg-gray-800 p-4 rounded-lg border border-white/10 flex items-center gap-3 relative z-10 shadow-lg">
+                   <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center border border-white/20">
+                     <Send size={16} className="text-gray-400" />
+                   </div>
+                   <div>
+                     <div className="text-xs text-gray-500 font-bold uppercase">Phase 2</div>
+                     <div className="text-sm font-bold text-gray-300">Distribution</div>
+                   </div>
+                </div>
+                <ArrowRight size={20} className="text-[#71CAC2] rotate-90" />
+                <div className="w-full bg-[#2a2a2a] p-4 rounded-lg border border-[#71CAC2] flex items-center gap-3 relative z-10 shadow-[0_0_30px_rgba(113,202,194,0.2)]">
+                   <div className="w-8 h-8 rounded-full bg-[#71CAC2] flex items-center justify-center text-[#202020]">
+                     <TrendingUp size={16} />
+                   </div>
+                   <div>
+                     <div className="text-xs text-[#71CAC2] font-bold uppercase">Phase 3</div>
+                     <div className="text-sm font-bold text-white">Market Scale</div>
+                   </div>
+                </div>
+              </div>
+            )}
+
+            {isSuccess && (
+              <div className="w-full max-w-xs bg-[#2a2a2a] border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                  {/* Header */}
+                  <div className="bg-[#202020] p-4 border-b border-white/5 flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+                          <span className="text-xs font-bold text-white">Acme Corp</span>
+                      </div>
+                      <span className="text-[10px] text-gray-500">Just Now</span>
+                  </div>
+                  {/* Body */}
+                  <div className="p-6 flex flex-col gap-6">
+                      {/* Health Score */}
+                      <div>
+                          <div className="flex justify-between text-xs mb-2">
+                              <span className="text-gray-400">Health Score</span>
+                              <span className="text-[#71CAC2] font-bold">94/100</span>
+                          </div>
+                          <div className="w-full h-2 bg-gray-700 rounded-full overflow-hidden">
+                              <div className="h-full bg-[#71CAC2] w-[94%] shadow-[0_0_10px_#71CAC2]"></div>
+                          </div>
+                      </div>
+                      
+                      {/* Actions */}
+                      <div className="space-y-3">
+                          <div className="flex items-center gap-3 opacity-50">
+                              <CheckCircle size={14} className="text-gray-500" />
+                              <span className="text-xs text-gray-500 line-through">Onboarding Email</span>
+                          </div>
+                           <div className="flex items-center gap-3">
+                              <CheckCircle size={14} className="text-[#71CAC2]" />
+                              <span className="text-xs text-white">Feature Adoption Alert</span>
+                          </div>
+                          <div className="flex items-center gap-3 bg-[#71CAC2]/10 p-2 rounded border border-[#71CAC2]/30">
+                              <Zap size={14} className="text-[#71CAC2] animate-bounce" />
+                              <span className="text-xs text-[#71CAC2] font-bold">Trigger: Upsell Opportunity</span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+            )}
+
+            {isPricing && (
+              <div className="flex gap-4 items-end">
+                  <div className="w-24 h-32 bg-[#2a2a2a] rounded border border-white/10 flex flex-col justify-between p-4 opacity-60">
+                      <span className="text-xs text-gray-500 font-bold">Basic</span>
+                      <span className="text-lg text-white font-bold">$19</span>
+                  </div>
+                  <div className="w-28 h-48 bg-[#202020] rounded border border-[#71CAC2] flex flex-col justify-between p-4 shadow-[0_0_30px_rgba(113,202,194,0.3)] transform -translate-y-4">
+                      <div className="bg-[#71CAC2] text-[#202020] text-[10px] font-bold px-2 py-1 rounded w-fit mb-2 animate-pulse">BEST VALUE</div>
+                      <div>
+                        <span className="text-xs text-[#71CAC2] font-bold block">Pro</span>
+                        <span className="text-2xl text-white font-bold">$49</span>
+                      </div>
+                  </div>
+                  <div className="w-24 h-40 bg-[#2a2a2a] rounded border border-white/10 flex flex-col justify-between p-4 opacity-60">
+                      <span className="text-xs text-gray-500 font-bold">Max</span>
+                      <span className="text-lg text-white font-bold">$99</span>
+                  </div>
+              </div>
+            )}
+
+            {isRevenue && (
+              <div className="relative w-full max-w-sm">
+                <div className="flex items-end justify-between h-64 gap-4 px-4 pb-4 border-b border-gray-700">
+                  <div className="w-full bg-[#333] h-[40%] rounded-t relative group">
+                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-xs text-gray-500">$10k</div>
+                  </div>
+                  <div className="w-full bg-[#444] h-[60%] rounded-t relative group">
+                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-xs text-gray-500">$25k</div>
+                  </div>
+                  <div className="w-full bg-[#71CAC2] h-[85%] rounded-t relative group animate-pulse">
+                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-xs text-[#71CAC2] font-bold">$50k</div>
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 text-[10px] text-[#202020] font-bold bg-white/80 px-2 rounded">Recovered</div>
+                  </div>
+                </div>
+                <p className="text-center mt-6 text-[#71CAC2] font-mono text-sm">REVENUE RECOVERY PROTOCOL ACTIVE</p>
+              </div>
+            )}
+
+            {(isRetention || isRetentionService) && (
+              <div className="relative">
+                <div className="w-64 h-64 rounded-full border-4 border-[#333] border-t-[#71CAC2] animate-spin-slow flex items-center justify-center">
+                  <div className="w-48 h-48 rounded-full border-4 border-[#333] border-b-[#71CAC2] animate-spin flex items-center justify-center" style={{ animationDirection: 'reverse', animationDuration: '8s' }}>
+                     <div className="w-32 h-32 rounded-full bg-[#71CAC2]/10 flex items-center justify-center backdrop-blur-sm">
+                       <Heart size={48} className="text-[#71CAC2] fill-[#71CAC2] animate-pulse" />
+                     </div>
+                  </div>
+                </div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full border border-dashed border-white/10 animate-spin-slow" style={{ animationDuration: '20s' }}></div>
+                <p className="text-center mt-8 text-[#71CAC2] font-mono text-sm">CUSTOMER LIFECYCLE LOOP</p>
+              </div>
+            )}
+
+            {isAI && (
+              <div className="w-full h-full flex flex-col items-center justify-center">
+                <div className="grid grid-cols-3 gap-8 relative z-10">
+                  <div className="w-16 h-16 bg-[#2a2a2a] rounded-lg border border-white/10 flex items-center justify-center text-gray-500">Raw Data</div>
+                  <div className="w-16 h-16 bg-[#2a2a2a] rounded-lg border border-white/10 flex items-center justify-center text-gray-500">Behavior</div>
+                  <div className="w-16 h-16 bg-[#2a2a2a] rounded-lg border border-white/10 flex items-center justify-center text-gray-500">History</div>
+                </div>
+                
+                <div className="h-16 w-1 bg-gradient-to-b from-gray-700 to-[#71CAC2] my-2 relative overflow-hidden">
+                   <div className="absolute top-0 left-0 w-full h-1/2 bg-white/50 animate-flow"></div>
+                </div>
+
+                <div className="w-24 h-24 bg-[#71CAC2] rounded-xl shadow-[0_0_30px_rgba(113,202,194,0.4)] flex items-center justify-center relative z-20">
+                  <Cpu size={40} className="text-[#202020]" />
+                  <div className="absolute -inset-1 rounded-xl border border-[#71CAC2] animate-ping-slow"></div>
+                </div>
+
+                <div className="h-16 w-1 bg-gradient-to-b from-[#71CAC2] to-gray-700 my-2 relative overflow-hidden">
+                   <div className="absolute top-0 left-0 w-full h-1/2 bg-white/50 animate-flow"></div>
+                </div>
+
+                <div className="px-6 py-3 bg-white text-black font-bold rounded shadow-lg">Personalized Offer</div>
+              </div>
+            )}
+
+            {isActivation && (
+              <div className="w-full max-w-sm flex flex-col gap-4">
+                {/* Step 1 */}
+                <div className="bg-[#2a2a2a] p-4 rounded-lg border border-white/5 flex items-center gap-4 opacity-50">
+                   <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-xs">1</div>
+                   <span className="text-gray-400 font-bold">Sign Up</span>
+                </div>
+                {/* Arrow */}
+                <div className="h-8 w-0.5 bg-gray-600 mx-auto"></div>
+                
+                {/* Step 2 - Active */}
+                <div className="bg-[#2a2a2a] p-4 rounded-lg border border-[#71CAC2] flex items-center gap-4 relative shadow-[0_0_20px_rgba(113,202,194,0.2)]">
+                   <div className="w-8 h-8 rounded-full bg-[#71CAC2] flex items-center justify-center text-[#202020] font-bold text-xs animate-pulse">2</div>
+                   <span className="text-white font-bold">First Victory</span>
+                   <div className="absolute right-4 text-[#71CAC2]"><Zap size={16} fill="currentColor"/></div>
+                </div>
+
+                {/* Arrow */}
+                <div className="h-8 w-0.5 bg-gray-600 mx-auto"></div>
+
+                {/* Step 3 */}
+                <div className="bg-[#2a2a2a] p-4 rounded-lg border border-white/5 flex items-center gap-4 opacity-50">
+                   <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-xs">3</div>
+                   <span className="text-gray-400 font-bold">Habit Formed</span>
+                </div>
+              </div>
+            )}
+
+            {isConversion && (
+              <div className="w-full max-w-sm flex gap-6 items-end h-64">
+                 {/* Variant A */}
+                 <div className="flex-1 flex flex-col items-center gap-2 opacity-50">
+                    <div className="w-full bg-[#2a2a2a] rounded-lg h-32 border border-white/10 relative p-2 flex flex-col gap-2">
+                        <div className="w-full h-2 bg-gray-600 rounded"></div>
+                        <div className="w-2/3 h-2 bg-gray-600 rounded"></div>
+                        <div className="mt-auto w-full h-8 bg-gray-700 rounded flex items-center justify-center text-[10px] text-gray-400">Buy</div>
+                    </div>
+                    <span className="text-xs font-bold text-gray-500">Variant A</span>
+                    <div className="text-lg font-bold text-gray-500">1.2%</div>
+                 </div>
+
+                 {/* VS Badge */}
+                 <div className="text-gray-600 font-bold mb-12">VS</div>
+
+                 {/* Variant B */}
+                 <div className="flex-1 flex flex-col items-center gap-2 relative">
+                    <div className="absolute -top-12 bg-[#71CAC2] text-[#202020] text-[10px] font-bold px-2 py-1 rounded animate-bounce">WINNER</div>
+                    <div className="w-full bg-[#2a2a2a] rounded-lg h-32 border border-[#71CAC2] relative p-2 flex flex-col gap-2 shadow-[0_0_20px_rgba(113,202,194,0.1)]">
+                        <div className="w-full h-2 bg-[#71CAC2] rounded opacity-80"></div>
+                        <div className="w-2/3 h-2 bg-[#71CAC2] rounded opacity-60"></div>
+                        <div className="mt-auto w-full h-8 bg-[#71CAC2] rounded flex items-center justify-center text-[10px] text-[#202020] font-bold animate-pulse">Buy Now</div>
+                    </div>
+                    <span className="text-xs font-bold text-[#71CAC2]">Variant B</span>
+                    <div className="text-lg font-bold text-[#71CAC2]">4.8%</div>
+                 </div>
+              </div>
+            )}
+
+            {isWinback && (
+              <div className="flex items-center justify-between w-full max-w-md px-4">
+                {/* Dormant State */}
+                <div className="flex flex-col items-center gap-2 opacity-50">
+                  <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-gray-600 flex items-center justify-center relative">
+                    <User size={32} className="text-gray-500" />
+                  </div>
+                  <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Dormant</span>
+                </div>
+
+                {/* Flow Arrow with Message */}
+                <div className="flex-1 h-0.5 bg-gray-700 relative mx-4">
+                   <div className="absolute top-1/2 left-0 -translate-y-1/2 bg-[#71CAC2] p-1.5 rounded-full shadow-[0_0_15px_rgba(113,202,194,0.5)] animate-move-right">
+                      <Mail size={12} className="text-[#202020]" />
+                   </div>
+                </div>
+
+                {/* Active State */}
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-[#71CAC2] flex items-center justify-center relative shadow-[0_0_30px_rgba(113,202,194,0.2)]">
+                    <User size={32} className="text-[#71CAC2]" />
+                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-[#202020] flex items-center justify-center animate-bounce">
+                       <CheckCircle size={10} className="text-[#202020]" />
+                    </div>
+                  </div>
+                  <span className="text-xs text-[#71CAC2] font-bold uppercase tracking-wider">Reactivated</span>
+                </div>
+              </div>
+            )}
+
+            {isStrategy && (
+              <div className="flex flex-col items-center">
+                 <div className="flex gap-4 mb-4">
+                   <div className="w-20 h-24 border-2 border-dashed border-gray-600 rounded bg-[#202020]"></div>
+                   <div className="w-20 h-24 border-2 border-[#71CAC2] rounded bg-[#2a2a2a] shadow-lg transform -translate-y-4"></div>
+                   <div className="w-20 h-24 border-2 border-dashed border-gray-600 rounded bg-[#202020]"></div>
+                 </div>
+                 <ArrowRight size={32} className="text-[#71CAC2] rotate-90 my-4" />
+                 <div className="w-64 p-4 bg-[#71CAC2] text-[#202020] font-bold text-center rounded">
+                   Optimized Outcome
+                 </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ServiceDetailsPage({ service, onBack, navigate }) {
   if (!service) return null;
 
@@ -495,55 +1002,53 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
           
           {/* CONDITIONAL MEDIA DISPLAY */}
           {isBranding ? (
-/* --------- Branding / Designer Card (responsive, no-crop) --------- */
-<div className="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl bg-[#151515] p-6 md:p-8">
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-    {/* LEFT: image area — keeps full image visible */}
-    <div className="flex items-center justify-center bg-[#202020] rounded-lg overflow-hidden">
-      <img
-        src={asjDesignerImg}
-        alt="Aishwarya Joshi – Senior Designer"
-        className="w-full h-auto object-contain max-h-[280px] md:max-h-[420px] transition-all duration-500 opacity-95"
-      />
-    </div>
+            <div className="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl bg-[#151515] p-6 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                {/* LEFT: image area — keeps full image visible */}
+                <div className="flex items-center justify-center bg-[#202020] rounded-lg overflow-hidden">
+                  <img
+                    src={asjDesignerImg}
+                    alt="Aishwarya Joshi – Senior Designer"
+                    className="w-full h-auto object-contain max-h-[280px] md:max-h-[420px] transition-all duration-500 opacity-95"
+                  />
+                </div>
 
-    {/* RIGHT: card content */}
-    <div className="flex flex-col justify-center">
-      <div className="flex items-center gap-4 mb-4">
-        <div className="w-14 h-14 rounded-full border border-white/20 overflow-hidden bg-[#333] flex-shrink-0">
-          <img
-            src={asjDesignerImg}
-            alt="Aishwarya Joshi avatar"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div>
-          <p className="text-[10px] text-gray-300 uppercase tracking-[0.15em]">Lead Designer</p>
-          <p className="text-sm font-semibold text-white">Aishwarya Joshi</p>
-        </div>
-      </div>
+                {/* RIGHT: card content */}
+                <div className="flex flex-col justify-center">
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-14 h-14 rounded-full border border-white/20 overflow-hidden bg-[#333] flex-shrink-0">
+                      <img
+                        src={asjDesignerImg}
+                        alt="Aishwarya Joshi avatar"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-gray-300 uppercase tracking-[0.15em]">Lead Designer</p>
+                      <p className="text-sm font-semibold text-white">Aishwarya Joshi</p>
+                    </div>
+                  </div>
 
-      <h3 className="text-2xl font-montserrat font-bold text-white mb-3">Explore Our Design Work</h3>
+                  <h3 className="text-2xl font-montserrat font-bold text-white mb-3">Explore Our Design Work</h3>
 
-      <p className="text-gray-400 mb-6">
-        Browse Aishwarya&apos;s curated Behance portfolio featuring brand identities, logos,
-        and print media crafted for Roida clients.
-      </p>
+                  <p className="text-gray-400 mb-6">
+                    Browse Aishwarya&apos;s curated Behance portfolio featuring brand identities, logos,
+                    and print media crafted for Roida clients.
+                  </p>
 
-      <div className="flex items-center gap-4">
-        <a
-          href={behanceLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-white text-[#202020] px-5 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors"
-        >
-          View Full Portfolio <ExternalLink size={14} />
-        </a>
-      </div>
-    </div>
-  </div>
-</div>
-
+                  <div className="flex items-center gap-4">
+                    <a
+                      href={behanceLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 bg-white text-[#202020] px-5 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors"
+                    >
+                      View Full Portfolio <ExternalLink size={14} />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
           ) : isMedia ? (
             // MEDIA PRODUCTION GALLERY
             <div className="grid grid-cols-2 gap-4 h-full">
@@ -803,6 +1308,71 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
           </div>
         </div>
 
+      </div>
+    </div>
+  );
+}
+
+// --- NEW PAGE: PREMIUM SERVICES OVERVIEW ---
+function PremiumServicesPage({ viewPremiumService, onBack }) {
+  const systems = [
+    { id: 1, title: "Revenue Recovery Systems", icon: <TrendingUp size={32}/>, desc: "Capture lost revenue from abandoned carts and inactive leads using automated, high-touch sequences." },
+    { id: 2, title: "Activation & Onboarding", icon: <Zap size={32}/>, desc: "Streamline the customer journey from first touch to first purchase with psychology-backed flows." },
+    { id: 3, title: "Conversion Psychology", icon: <Cpu size={32}/>, desc: "Deep audit of user behavior to optimize copy, design, and flow for maximum conversion rates." },
+    { id: 4, title: "Winback & Reactivation", icon: <Activity size={32}/>, desc: "Bring dormant customers back to life with value-driven offers and personalized re-engagement." },
+    { id: 5, title: "Pricing Optimization", icon: <TrendingUp size={32}/>, desc: "Data-backed pricing strategies to maximize margins without sacrificing conversion volume." },
+    { id: 6, title: "Customer Success Auto", icon: <User size={32}/>, desc: "Automate post-purchase support and success milestones to reduce churn and boost satisfaction." },
+    { id: 7, title: "Data-Driven Funnel Opt", icon: <Database size={32}/>, desc: "Continuous A/B testing and funnel refinement based on real-time user data analysis." },
+    { id: 8, title: "Upgrade & Upsell Auto", icon: <ArrowRight size={32}/>, desc: "Smart logic to suggest relevant upgrades at the exact moment a customer is ready to buy more." },
+    { id: 9, title: "Product Marketing Systems", icon: <Layout size={32}/>, desc: "Go-to-market frameworks that position your product as the only logical solution." },
+    { id: 10, title: "Retention-as-a-Service", icon: <Shield size={32}/>, desc: "A holistic system dedicated to keeping your existing customers happy, loyal, and paying." },
+    { id: 11, title: "CLV Engineering", icon: <CheckCircle size={32}/>, desc: "Strategic engineering of the customer lifecycle to maximize the total Lifetime Value (CLV)." },
+    { id: 12, title: "AI-Based Personalization", icon: <Cpu size={32}/>, desc: "Deploy AI to serve unique content and offers to every single visitor based on behavior." },
+  ];
+
+  return (
+    <div className="py-24 px-6 min-h-screen bg-[#151515]">
+      <div className="max-w-7xl mx-auto">
+        <button 
+          onClick={onBack}
+          className="group flex items-center gap-2 text-gray-400 hover:text-[#71CAC2] transition-colors mb-12 font-bold text-sm tracking-widest uppercase"
+        >
+          <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" /> Back to Work
+        </button>
+
+        <Reveal>
+          <div className="mb-20">
+            <h1 className="font-montserrat font-bold text-4xl md:text-6xl mb-6 leading-tight">
+              Premium Growth <span className="text-[#71CAC2]">Ecosystems</span>
+            </h1>
+            <p className="text-xl text-gray-400 max-w-3xl leading-relaxed border-l-4 border-[#71CAC2] pl-6">
+              Beyond standard services. These are high-impact, engineered systems designed for scaling businesses, recovering revenue, and maximizing customer lifetime value.
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {systems.map((sys, i) => (
+            <Reveal key={sys.id} delay={i * 50}>
+              <div 
+                onClick={() => viewPremiumService(sys)}
+                className="bg-[#202020] p-8 rounded-xl border border-white/5 hover:border-[#71CAC2] group cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(113,202,194,0.1)] flex flex-col h-full"
+              >
+                <div className="flex justify-between items-start mb-6">
+                  <div className="p-3 bg-[#2a2a2a] rounded-lg text-[#71CAC2] group-hover:bg-[#71CAC2] group-hover:text-[#202020] transition-colors">
+                    {sys.icon}
+                  </div>
+                  <ArrowRight size={20} className="text-gray-600 group-hover:text-[#71CAC2] group-hover:translate-x-1 transition-all" />
+                </div>
+                <h3 className="font-montserrat font-bold text-xl text-white mb-3">{sys.title}</h3>
+                <p className="text-gray-400 text-sm leading-relaxed flex-grow">{sys.desc}</p>
+                <div className="mt-6 pt-6 border-t border-white/5">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#71CAC2] opacity-0 group-hover:opacity-100 transition-opacity">Explore System</span>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -1220,10 +1790,10 @@ function WorkPage({ viewService, navigate }) {
             
             <div className="mt-16 text-center relative z-10">
               <button 
-                onClick={() => navigate('contact')}
+                onClick={() => navigate('premium-services')}
                 className="bg-[#71CAC2] text-[#202020] px-10 py-5 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-all hover:scale-105 transform duration-300 shadow-[0_0_30px_rgba(113,202,194,0.3)]"
               >
-                Book A Strategy Call
+                Explore Premium Systems
               </button>
             </div>
           </div>
@@ -1314,54 +1884,85 @@ function ClientsPage() {
 }
 
 function AiChatPage() {
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [chat, setChat] = useState([
-    { type: 'bot', text: 'Hello. I am ROIDA AI, your intelligent branding and growth assistant. How can I help you scale today?' }
+    {
+      type: "bot",
+      text: "Hello. I am ROIDA AI, your intelligent branding and growth assistant. How can I help you scale today?",
+    },
   ]);
-  
-  // REF for auto-scrolling
+
   const chatContainerRef = useRef(null);
 
-  // AUTO-SCROLL EFFECT
+  // Auto-scroll
   useEffect(() => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
     }
   }, [chat, isLoading]);
 
   const handleSend = async () => {
-    if(!input.trim()) return;
-    
-    // Add user message
-    const userMsg = { type: 'user', text: input };
+    if (!input.trim() || isLoading) return;
+
+    const userMsg = { type: "user", text: input };
     const newChatHistory = [...chat, userMsg];
+
     setChat(newChatHistory);
-    setInput('');
+    setInput("");
     setIsLoading(true);
 
     try {
-      const response = await fetch('https://api.perplexity.ai/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: "sonar",
-          messages: [
-            { role: "system", content: "You are ROIDA AI, a helpful assistant for branding, marketing, and business growth." },
-            // Filter out the welcome message so the conversation starts with the user
-            ...newChatHistory
-              .filter((msg, index) => !(index === 0 && msg.type === 'bot')) // Remove initial welcome message
-              .map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', content: m.text }))
-              .filter((msg, index, arr) => {
-                 if (index === 0) return true;
-                 return msg.role !== arr[index - 1].role;
-              })
-          ]
-        })
-      });
+      const response = await fetch(
+        "https://api.perplexity.ai/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "sonar",
+            messages: [
+              {
+                role: "system",
+                content: `
+You are ROIDA AI, a premium branding and growth assistant.
+
+RULES FOR EVERY RESPONSE:
+- Start with a short bold title
+- Use clear section headings
+- Use bullet points instead of long paragraphs
+- Keep spacing between sections
+- Be concise and visually readable
+- Avoid long wall-of-text responses
+- Separate sections using blank lines
+- Use short section labels written in plain text (not ### or ##)
+- Use bullet points with hyphens
+- Keep responses concise and scannable
+- DO NOT use markdown headings like #, ##, ###
+- DO NOT include citations, references, or sources
+- Avoid long paragraphs
+                `.trim(),
+              },
+
+              ...newChatHistory
+                .filter(
+                  (msg, index) => !(index === 0 && msg.type === "bot")
+                )
+                .map((m) => ({
+                  role: m.type === "user" ? "user" : "assistant",
+                  content: m.text,
+                }))
+                .filter((msg, index, arr) => {
+                  if (index === 0) return true;
+                  return msg.role !== arr[index - 1].role;
+                }),
+            ],
+          }),
+        }
+      );
 
       if (!response.ok) {
         const errText = await response.text();
@@ -1369,16 +1970,24 @@ function AiChatPage() {
       }
 
       const data = await response.json();
-      
-      if (data.choices && data.choices.length > 0) {
-        const botResponse = data.choices[0].message.content;
-        setChat(prev => [...prev, { type: 'bot', text: botResponse }]);
+
+      if (data?.choices?.length > 0) {
+        setChat((prev) => [
+          ...prev,
+          { type: "bot", text: data.choices[0].message.content },
+        ]);
       } else {
-        throw new Error("Invalid response format from API");
+        throw new Error("Invalid API response format");
       }
     } catch (error) {
-      console.error("Error fetching AI response:", error);
-      setChat(prev => [...prev, { type: 'bot', text: "We hit some limit please contact team" }]);
+      console.error("AI Error:", error);
+      setChat((prev) => [
+        ...prev,
+        {
+          type: "bot",
+          text: "We hit a usage limit or network issue. Please contact the ROIDA team.",
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -1387,57 +1996,84 @@ function AiChatPage() {
   return (
     <div className="pt-4 pb-4 px-4 sm:px-6 h-[calc(100vh-6rem)] flex flex-col animate-in fade-in duration-700">
       <div className="max-w-6xl mx-auto w-full flex-grow flex flex-col h-full">
-        <div className="text-center mb-4 sm:mb-6 shrink-0">
-          <h1 className="font-montserrat font-bold text-3xl md:text-5xl mb-2">ROIDA AI</h1>
-          <p className="text-gray-400 text-sm tracking-wide">Powered by Roida</p>
+        {/* Header */}
+        <div className="text-center mb-6 shrink-0">
+          <h1 className="font-montserrat font-bold text-3xl md:text-5xl mb-2">
+            ROIDA AI
+          </h1>
+          <p className="text-gray-400 text-sm tracking-wide">
+            Powered by Roida
+          </p>
         </div>
 
-        {/* Chat Container with min-h-0 for proper scrolling */}
-        <div 
+        {/* Chat */}
+        <div
           ref={chatContainerRef}
-          className="flex-1 bg-[#252525] rounded-t-xl border border-white/10 p-4 sm:p-6 overflow-y-auto flex flex-col gap-4 sm:gap-6 shadow-2xl min-h-0"
+          className="flex-1 bg-[#252525] rounded-t-xl border border-white/10 p-4 sm:p-6 overflow-y-auto flex flex-col gap-6 shadow-2xl min-h-0"
         >
-           {chat.map((msg, i) => (
-             <div key={i} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 duration-300`}>
-               <div className={`max-w-[85%] p-4 sm:p-5 rounded-2xl text-sm leading-relaxed shadow-md ${msg.type === 'user' ? 'bg-[#71CAC2] text-[#202020] font-medium rounded-tr-none' : 'bg-[#333] text-white border border-white/10 rounded-tl-none'}`}>
-                 {msg.text}
-               </div>
-             </div>
-           ))}
-           {/* Loading Indicator */}
-           {isLoading && (
-             <div className="flex justify-start animate-in slide-in-from-bottom-2 duration-300">
-               <div className="bg-[#333] text-white border border-white/10 rounded-tl-none p-4 rounded-2xl flex items-center gap-2">
-                 <Loader className="animate-spin w-4 h-4 text-[#71CAC2]" />
-                 <span className="text-xs text-gray-400">Thinking...</span>
-               </div>
-             </div>
-           )}
+          {chat.map((msg, i) => (
+            <div
+              key={i}
+              className={`flex ${
+                msg.type === "user" ? "justify-end" : "justify-start"
+              }`}
+            >
+              <div
+                className={`max-w-[85%] p-4 sm:p-5 rounded-2xl text-sm shadow-md ${
+                  msg.type === "user"
+                    ? "bg-[#71CAC2] text-[#202020] rounded-tr-none"
+                    : "bg-[#333] text-white border border-white/10 rounded-tl-none"
+                }`}
+              >
+                <div className="prose prose-invert max-w-none">
+                  <Markdown>{msg.text}</Markdown>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {isLoading && (
+            <div className="flex justify-start">
+              <div className="bg-[#333] text-white border border-white/10 p-4 rounded-2xl flex items-center gap-2">
+                <Loader className="animate-spin w-4 h-4 text-[#71CAC2]" />
+                <span className="text-xs text-gray-400">Thinking…</span>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Input Area - shrink-0 ensures it never gets squashed */}
-        <div className="bg-[#1a1a1a] p-4 border border-t-0 border-white/10 rounded-b-xl flex gap-3 shadow-lg shrink-0">
-          <input 
-            type="text" 
+        {/* Input */}
+        <div className="bg-[#1a1a1a] p-4 border border-t-0 border-white/10 rounded-b-xl flex gap-3 shrink-0">
+          <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Ask about branding, funnels, or automation..." 
-            className="flex-grow bg-[#2a2a2a] text-white px-4 py-3 rounded outline-none focus:ring-2 focus:ring-[#71CAC2] transition-shadow"
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            placeholder="Ask about branding, funnels, or automation…"
+            className="flex-grow bg-[#2a2a2a] text-white px-4 py-3 rounded outline-none focus:ring-2 focus:ring-[#71CAC2]"
             disabled={isLoading}
           />
-          <button onClick={handleSend} disabled={isLoading} className="bg-[#71CAC2] text-[#202020] p-3 sm:p-4 rounded hover:bg-white transition-colors shadow-lg hover:shadow-[#71CAC2]/50 disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
+          <button
+            onClick={handleSend}
+            disabled={isLoading}
+            className="bg-[#71CAC2] text-[#202020] p-4 rounded hover:bg-white transition disabled:opacity-50"
+          >
             <Send size={20} />
           </button>
         </div>
 
-        {/* Feature Pills - Scrollable on mobile, shrink-0 to keep size */}
-        <div className="mt-4 flex overflow-x-auto gap-3 justify-start sm:justify-center pb-2 no-scrollbar shrink-0">
-          {['Brand Strategy', 'Ad Copy Gen', 'Funnel Diagnosis', 'Market Trends'].map((tag, i) => (
-            <span key={i} onClick={() => { setInput(tag); }} className="text-xs text-gray-500 bg-[#1a1a1a] px-4 py-2 rounded-full border border-white/5 hover:border-[#71CAC2] hover:text-[#71CAC2] transition-colors cursor-pointer whitespace-nowrap">
-              {tag}
-            </span>
-          ))}
+        {/* Pills */}
+        <div className="mt-4 flex overflow-x-auto gap-3 justify-center shrink-0">
+          {["Brand Strategy", "Ad Copy Gen", "Funnel Diagnosis", "Market Trends"].map(
+            (tag) => (
+              <span
+                key={tag}
+                onClick={() => setInput(tag)}
+                className="text-xs text-gray-500 bg-[#1a1a1a] px-4 py-2 rounded-full border border-white/5 hover:border-[#71CAC2] hover:text-[#71CAC2] cursor-pointer whitespace-nowrap"
+              >
+                {tag}
+              </span>
+            )
+          )}
         </div>
       </div>
     </div>
@@ -1686,61 +2322,217 @@ function ContactPage() {
   );
 }
 
-// --- HELPER COMPONENTS ---
-function ServiceCard({ icon, title, desc, onClick }) { 
+// --- MAIN APP ---
+export default function App() {
+  const [currentPage, setCurrentPage] = useState('home');
+  const [selectedService, setSelectedService] = useState(null); 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setIsMobileMenuOpen(false);
+  }, [currentPage]);
+
+  // Helper to open the hidden service details page
+  const viewService = (serviceData) => {
+    setSelectedService(serviceData);
+    setCurrentPage('service-details');
+  };
+
+  const viewPremiumService = (serviceData) => {
+    setSelectedService(serviceData);
+    setCurrentPage('premium-details');
+  };
+
+  const renderPage = () => {
+    switch(currentPage) {
+      case 'home': return <HomePage navigate={setCurrentPage} viewService={viewService} />;
+      case 'about': return <AboutPage />;
+      case 'story': return <StoryPage />;
+      case 'work': return <WorkPage viewService={viewService} navigate={setCurrentPage} />;
+      case 'clients': return <ClientsPage />;
+      case 'roida-ai': return <AiChatPage />;
+      case 'contact': return <ContactPage />;
+      case 'service-details': return <ServiceDetailsPage service={selectedService} onBack={() => setCurrentPage('work')} navigate={setCurrentPage} />;
+      case 'premium-services': return <PremiumServicesPage viewPremiumService={viewPremiumService} onBack={() => setCurrentPage('work')} />;
+      case 'premium-details': return <PremiumSystemDetailPage service={selectedService} onBack={() => setCurrentPage('premium-services')} navigate={setCurrentPage} />;
+      default: return <HomePage navigate={setCurrentPage} viewService={viewService} />;
+    }
+  };
+
   return (
-    <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2]/50 transition-all group h-full hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl flex flex-col justify-between">
-      <div>
-        <div className="mb-8 p-5 bg-[#202020] rounded inline-flex group-hover:text-[#71CAC2] transition-colors duration-300 shadow-inner">
-          {icon}
+    <div className="min-h-screen flex flex-col bg-[#202020] text-white">
+      <GlobalStyles />
+      
+      {/* Navbar */}
+      <nav className="sticky top-0 z-50 w-full glass-panel transition-all duration-300">
+        <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
+          <div 
+            className="flex items-center gap-3 cursor-pointer group" 
+            onClick={() => setCurrentPage('home')}
+          >
+            <img 
+              src={logoImg} 
+              alt="Roida Media Logo" 
+              className="h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+
+          <div className="hidden lg:flex items-center gap-8">
+            {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI'].map((item) => (
+              <button
+                key={item}
+                onClick={() => setCurrentPage(item.toLowerCase().replace(' ', '-'))}
+                className={`text-xs font-bold uppercase tracking-widest hover:text-[#71CAC2] transition-colors relative group ${currentPage === item.toLowerCase().replace(' ', '-') ? 'text-[#71CAC2]' : 'text-gray-300'}`}
+              >
+                {item}
+                <span className="absolute -bottom-2 left-0 w-0 h-0.5 bg-[#71CAC2] transition-all duration-300 group-hover:w-full"></span>
+              </button>
+            ))}
+            <button 
+              onClick={() => setCurrentPage('contact')}
+              className="bg-[#71CAC2] text-[#202020] px-6 py-3 rounded-sm font-bold text-xs uppercase tracking-widest hover:bg-white transition-all shadow-lg shadow-[#71CAC2]/20 hover:shadow-white/20 transform hover:-translate-y-1"
+            >
+              Start Growth
+            </button>
+          </div>
+
+          <button 
+            className="lg:hidden text-white p-2"
+            onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <Menu size={28} />
+          </button>
         </div>
-        <h3 className="text-2xl font-montserrat font-bold mb-4 text-white">{title}</h3>
-        <p className="text-gray-400 leading-relaxed text-base">
-          {desc}
-        </p>
-      </div>
-      <div 
-        onClick={onClick} 
-        className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 cursor-pointer"
-      >
-        LEARN MORE <ChevronRight size={16} className="ml-2" />
-      </div>
+      </nav>
+
+      {/* Mobile Menu */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-[60] bg-[#202020] flex flex-col p-8 animate-in slide-in-from-right duration-500">
+          <div className="flex justify-between items-center mb-12">
+             <span className="font-montserrat font-bold text-2xl text-[#71CAC2]">MENU</span>
+             <button onClick={() => setIsMobileMenuOpen(false)}><X size={32} className="text-white hover:text-[#71CAC2] transition-colors" /></button>
+          </div>
+          <div className="flex flex-col gap-8">
+            {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI', 'Contact'].map((item, idx) => (
+              <button
+                key={item}
+                onClick={() => {
+                    setCurrentPage(item.toLowerCase().replace(' ', '-'));
+                    setIsMobileMenuOpen(false);
+                }}
+                className="text-3xl font-montserrat font-bold text-left hover:text-[#71CAC2] transition-all transform hover:translate-x-4"
+                style={{ transitionDelay: `${idx * 50}ms` }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <main className="flex-grow">
+        {renderPage()}
+      </main>
+
+      {/* Footer (Visible on all pages except AI Chat) */}
+      {currentPage !== 'roida-ai' && (
+        <footer className="bg-[#151515] border-t border-white/10 pt-20 pb-10">
+          <Reveal>
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                
+                {/* Logo & About */}
+                <div className="col-span-1 md:col-span-2">
+                  <div className="flex items-center gap-2 mb-6">
+                    <img 
+                      src={logoImg}
+                      alt="Roida Media Logo"
+                      className="h-12 w-auto object-contain"
+                    />
+                  </div>
+
+                  <p className="text-gray-400 leading-relaxed max-w-md mb-6">
+                    Inspired by luxury, driven by purpose. We help brands grow with honesty,
+                    quality, and long-term partnership.
+                  </p>
+
+                  {/* SOCIAL ICONS */}
+                  <div className="flex gap-4 mt-4">
+
+                    {/* LinkedIn */}
+                    <a 
+                      href="https://linkedin.com/company/roida-media"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <Linkedin size={18}/>
+                    </a>
+
+                    {/* Instagram */}
+                    <a 
+                      href="https://www.instagram.com/roidamedia/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <Instagram size={18}/>
+                    </a>
+
+                    {/* Whatsapp */}
+                    <a 
+                      href="https://wa.me/918080261608?text=Hi,%20can%20you%20provide%20more%20details?"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <MessageCircle size={18}/>
+                    </a>
+
+                    {/* Email */}
+                    <a 
+                      href="mailto:enquiry@roida.in"
+                      className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
+                    >
+                      <Mail size={18}/>
+                    </a>
+
+                  </div>
+                </div>
+
+                {/* Company Links */}
+                <div>
+                  <h4 className="font-montserrat font-bold text-white mb-6">Company</h4>
+                  <ul className="space-y-3 text-gray-400 text-sm">
+                    <li onClick={() => setCurrentPage('about')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Leadership</li>
+                    <li onClick={() => setCurrentPage('story')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Story</li>
+                    <li onClick={() => setCurrentPage('clients')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Partners</li>
+                  </ul>
+                </div>
+
+                {/* Services */}
+                <div>
+                  <h4 className="font-montserrat font-bold text-white mb-6">Services</h4>
+                  <ul className="space-y-3 text-gray-400 text-sm">
+                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Advanced Growth Systems</li>
+                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">AI Automation</li>
+                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Media Production</li>
+                  </ul>
+                </div>
+
+              </div>
+
+              {/* Bottom Credits */}
+              <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 font-montserrat">
+                <p>&copy; 2025 Roida Media. All Rights Reserved.</p>
+                <p className="mt-2 md:mt-0">Designed & Engineered in Pune, India.</p>
+              </div>
+
+            </div>
+          </Reveal>
+        </footer>
+      )}
     </div>
   );
 }
-
-function TeamCard({ name, role, desc, linkedin }) {
-  return (
-    <a 
-      href={linkedin} 
-      target="_blank" 
-      rel="noopener noreferrer"
-      className="bg-[#2a2a2a] p-8 rounded border border-white/5 text-center hover:border-[#71CAC2] transition-all duration-500 group hover:-translate-y-2 hover:shadow-xl block cursor-pointer"
-    >
-      <div className="w-28 h-28 bg-[#202020] rounded-full mx-auto mb-6 flex items-center justify-center text-gray-600 group-hover:text-[#71CAC2] transition-colors duration-300 border border-white/5 group-hover:border-[#71CAC2]/30 relative">
-        <User size={48} />
-        <div className="absolute bottom-0 right-0 bg-[#0077B5] p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <Linkedin size={14} className="text-white" />
-        </div>
-      </div>
-      <h3 className="font-montserrat font-bold text-xl text-white mb-1">{name}</h3>
-      <p className="text-[#71CAC2] text-xs uppercase font-bold mb-5 tracking-wider">{role}</p>
-      <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
-    </a>
-  );
-}
-
-function TimelineItem({ year, title, desc }) {
-  return (
-    <Reveal className="relative">
-      <div className="hidden md:block absolute left-[-65px] top-1 w-5 h-5 bg-[#71CAC2] rounded-full border-4 border-[#202020] z-10 hover:scale-150 transition-transform duration-300 shadow-[0_0_15px_rgba(113,202,194,0.5)]"></div>
-      <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-10">
-        <span className="text-[#71CAC2] font-montserrat font-bold text-2xl w-32 flex-shrink-0 opacity-80 hover:opacity-100 transition-opacity">{year}</span>
-        <div className="group">
-          <h3 className="text-white font-bold text-xl mb-3 group-hover:text-[#71CAC2] transition-colors">{title}</h3>
-          <p className="text-gray-400 leading-relaxed text-lg">{desc}</p>
-        </div>
-      </div>
-    </Reveal>
-  );
-} 
