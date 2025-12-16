@@ -1532,7 +1532,7 @@ function HomePage({ navigate, viewService }) {
 // --- ABOUT PAGE ---
 function AboutPage() {
   const team = [
-    { 
+   { 
       name: "Neha Sawant", 
       role: "Founder & CEO", 
       desc: "Visionary leader with deep experience in marketing strategy and brand building.", 
@@ -1543,6 +1543,12 @@ function AboutPage() {
       role: "Co-Founder", 
       desc: "Drives technological operations and performance marketing strategies.", 
       linkedin: "https://in.linkedin.com/in/rohant-pawar" 
+    },
+     { 
+      name: "Deoprakash Pawar", 
+      role: "Senior Business Consultant", 
+      desc: "Provides expert guidance on strategic planning, operational efficiency, and scalable business models.", 
+      linkedin: "https://www.linkedin.com/in/deoprakash-pawar-629314132/" 
     },
     { 
       name: "Aishwarya Joshi", 
@@ -1555,6 +1561,31 @@ function AboutPage() {
       role: "Senior UI/UX Designer", 
       desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric.", 
       linkedin: "https://in.linkedin.com/in/sakshi-sakure-48b16b24b" 
+    },
+    // --- NEW TEAM MEMBERS ---
+    { 
+      name: "Tanmay Patil", 
+      role: "Software Developer", 
+      desc: "Architects robust software solutions that power scalable digital ecosystems.", 
+      linkedin: "https://www.linkedin.com/in/tanmay-patil-b504622b8?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
+    },
+    { 
+      name: "Maithili Pawar", 
+      role: "Jr. Graphic Designer", 
+      desc: "Supports brand aesthetics with fresh, creative visual content.", 
+      linkedin: "https://www.linkedin.com/in/maithili-pawar-b670892ab?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
+    },
+    { 
+      name: "Raunak Raj", 
+      role: "Functionality Tester", 
+      desc: "Guarantees flawless functionality and user experience through rigorous testing.", 
+      linkedin: "https://www.linkedin.com/in/raunak-raj-087b02315?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
+    },
+    { 
+      name: "Anushka Bhanarkar", 
+      role: "CRM", 
+      desc: "Builds lasting client relationships and ensures seamless project delivery.", 
+      linkedin: "https://www.linkedin.com/in/anushka-bhanarkar-a55b4b304?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
     }
   ];
 
