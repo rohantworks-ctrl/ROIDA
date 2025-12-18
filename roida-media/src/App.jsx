@@ -209,27 +209,52 @@ const GlobalStyles = () => (
 );
 
 // --- HELPER COMPONENTS ---
-function ServiceCard({ icon, title, desc, onClick }) { 
+function ServiceCard({ icon, title, desc, onClick }) {
+  const [showAction, setShowAction] = useState(false);
+
+  const handleToggle = () => {
+    // On desktop we still want hover, but on mobile we toggle + trigger on tap
+    if (window.innerWidth < 1024) {
+      setShowAction((s) => !s);
+      if (typeof onClick === "function") {
+        onClick();
+      }
+    }
+  };
+
   return (
-    <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2]/50 transition-all group h-full hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl flex flex-col justify-between">
+    <div
+      onClick={handleToggle}
+      className="bg-[#2a2a2a] p-10 rounded border border-white/5 
+      hover:border-[#71CAC2]/50 transition-all group h-full 
+      hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl
+      flex flex-col justify-between cursor-pointer"
+    >
       <div>
-        <div className="mb-8 p-5 bg-[#202020] rounded inline-flex group-hover:text-[#71CAC2] transition-colors duration-300 shadow-inner">
+        <div className="mb-8 p-5 bg-[#202020] rounded inline-flex 
+        group-hover:text-[#71CAC2] transition-colors duration-300 shadow-inner">
           {icon}
         </div>
-        <h3 className="text-2xl font-montserrat font-bold mb-4 text-white">{title}</h3>
-        <p className="text-gray-400 leading-relaxed text-base">
-          {desc}
-        </p>
+        <h3 className="text-2xl font-montserrat font-bold mb-4 text-white">
+          {title}
+        </h3>
+        <p className="text-gray-400 leading-relaxed text-base">{desc}</p>
       </div>
-      <div 
-        onClick={onClick} 
-        className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 cursor-pointer"
+
+      {/* Desktop hover, Mobile tap */}
+      <div
+        onClick={onClick}
+        className={`mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest 
+        transition-all duration-500
+        ${showAction ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
+        lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0`}
       >
         LEARN MORE <ChevronRight size={16} className="ml-2" />
       </div>
     </div>
   );
 }
+
 
 function TeamCard({ name, role, desc, linkedin }) {
   return (
