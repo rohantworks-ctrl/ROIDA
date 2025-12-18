@@ -213,12 +213,9 @@ function ServiceCard({ icon, title, desc, onClick }) {
   const [showAction, setShowAction] = useState(false);
 
   const handleToggle = () => {
-    // On desktop we still want hover, but on mobile we toggle + trigger on tap
     if (window.innerWidth < 1024) {
-      setShowAction((s) => !s);
-      if (typeof onClick === "function") {
-        onClick();
-      }
+      // Mobile: show CTA first
+      setShowAction(true);
     }
   };
 
@@ -241,19 +238,36 @@ function ServiceCard({ icon, title, desc, onClick }) {
         <p className="text-gray-400 leading-relaxed text-base">{desc}</p>
       </div>
 
-      {/* Desktop hover, Mobile tap */}
-      <div
-        onClick={onClick}
-        className={`mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest 
-        transition-all duration-500
-        ${showAction ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-        lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0`}
+      {/* CTA */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+
+          if (window.innerWidth < 1024) {
+            // If not visible yet, show instead of navigate
+            if (!showAction) {
+              setShowAction(true);
+              return;
+            }
+          }
+
+          if (typeof onClick === "function") {
+            onClick();
+          }
+        }}
+        className={`
+          mt-8 inline-flex items-center gap-2 text-[#71CAC2] font-bold text-xs tracking-widest 
+          transition-all duration-500
+          ${showAction ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}
+          lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0
+        `}
       >
-        LEARN MORE <ChevronRight size={16} className="ml-2" />
-      </div>
+        LEARN MORE <ChevronRight size={16} />
+      </button>
     </div>
   );
 }
+
 
 
 function TeamCard({ name, role, desc, linkedin }) {
