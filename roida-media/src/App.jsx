@@ -1032,20 +1032,30 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
                   <h3 className="text-2xl font-montserrat font-bold text-white mb-3">Explore Our Design Work</h3>
 
                   <p className="text-gray-400 mb-6">
-                    Browse Aishwarya&apos;s curated Behance portfolio featuring brand identities, logos,
-                    and print media crafted for Roida clients.
+                   Browse Aishwarya’s curated portfolio across branding, identity systems, and digital design.
                   </p>
 
-                  <div className="flex items-center gap-4">
-                    <a
-                      href={behanceLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-white text-[#202020] px-5 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors"
-                    >
-                      View Full Portfolio <ExternalLink size={14} />
-                    </a>
-                  </div>
+                  <div className="flex flex-wrap gap-4 mt-2">
+  {/* New Framer Portfolio Button */}
+  <a
+    href="http://aishwaryadesigns.framer.website/"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center justify-center gap-2 bg-[#71CAC2] text-[#202020] px-6 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-colors w-full sm:w-auto"
+  >
+    Framer Portfolio <ExternalLink size={14} />
+  </a>
+
+  {/* Existing Behance Button */}
+  <a
+    href={behanceLink}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center justify-center gap-2 bg-white text-[#202020] px-6 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors w-full sm:w-auto"
+  >
+    Behance Portfolio <ExternalLink size={14} />
+  </a>
+</div>
                 </div>
               </div>
             </div>
