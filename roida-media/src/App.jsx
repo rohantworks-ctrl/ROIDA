@@ -1606,10 +1606,10 @@ function AboutPage() {
       linkedin: "https://in.linkedin.com/in/aishwarya-joshi-791678210" 
     },
     { 
-      name: "Sakshi Sakure", 
+      name: "Komal Deo", 
       role: "Senior UI/UX Designer", 
       desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric.", 
-      linkedin: "https://in.linkedin.com/in/sakshi-sakure-48b16b24b" 
+      linkedin: "https://www.linkedin.com/in/komaldeo28/" 
     },
     // --- NEW TEAM MEMBERS ---
     { 
