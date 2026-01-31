@@ -1593,12 +1593,6 @@ function AboutPage() {
       desc: "Drives technological operations and performance marketing strategies.", 
       linkedin: "https://in.linkedin.com/in/rohant-pawar" 
     },
-     { 
-      name: "Deoprakash Pawar", 
-      role: "Senior Business Consultant", 
-      desc: "Provides expert guidance on strategic planning, operational efficiency, and scalable business models.", 
-      linkedin: "https://www.linkedin.com/in/deoprakash-pawar-629314132/" 
-    },
     { 
       name: "Aishwarya Joshi", 
       role: "Senior Graphic Designer", 
