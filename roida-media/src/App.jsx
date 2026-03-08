@@ -239,10 +239,8 @@ function ServiceCard({ icon, title, desc, onClick }) {
 
   const handleToggle = () => {
     if (window.innerWidth < 1024) {
-      setShowAction((s) => !s);
-      if (typeof onClick === "function") {
-        onClick();
-      }
+      // Mobile: show CTA first
+      setShowAction(true);
     }
   };
 
@@ -265,19 +263,35 @@ function ServiceCard({ icon, title, desc, onClick }) {
         <p className="text-gray-400 leading-relaxed text-base">{desc}</p>
       </div>
 
-      <div
-        onClick={onClick}
-        className={`mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest 
-        transition-all duration-500
-        ${showAction ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-        lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0`}
+      {/* CTA */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+
+          if (window.innerWidth < 1024) {
+            // If not visible yet, show instead of navigate
+            if (!showAction) {
+              setShowAction(true);
+              return;
+            }
+          }
+
+          if (typeof onClick === "function") {
+            onClick();
+          }
+        }}
+        className={`
+          mt-8 inline-flex items-center gap-2 text-[#71CAC2] font-bold text-xs tracking-widest 
+          transition-all duration-500
+          ${showAction ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}
+          lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0
+        `}
       >
-        LEARN MORE <ChevronRight size={16} className="ml-2" />
-      </div>
+        LEARN MORE <ChevronRight size={16} />
+      </button>
     </div>
   );
 }
-
 
 function TeamCard({ name, role, desc, linkedin }) {
   return (
@@ -1572,12 +1586,6 @@ function AboutPage() {
       desc: "Drives technological operations and performance marketing strategies.", 
       linkedin: "https://in.linkedin.com/in/rohant-pawar" 
     },
-     { 
-      name: "Deoprakash Pawar", 
-      role: "Senior Business Consultant", 
-      desc: "Provides expert guidance on strategic planning, operational efficiency, and scalable business models.", 
-      linkedin: "https://www.linkedin.com/in/deoprakash-pawar-629314132/" 
-    },
     { 
       name: "Aishwarya Joshi", 
       role: "Senior Graphic Designer", 
@@ -1585,10 +1593,10 @@ function AboutPage() {
       linkedin: "https://in.linkedin.com/in/aishwarya-joshi-791678210" 
     },
     { 
-      name: "Sakshi Sakure", 
+      name: "Komal Deo", 
       role: "Senior UI/UX Designer", 
       desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric.", 
-      linkedin: "https://in.linkedin.com/in/sakshi-sakure-48b16b24b" 
+      linkedin: "https://www.linkedin.com/in/komaldeo28/" 
     },
     { 
       name: "Tanmay Patil", 
@@ -2575,4 +2583,4 @@ export default function App() {
       )}
     </div>
   );
-} 
+}
