@@ -1,10 +1,8 @@
-Allow all standard crawlers
-
+# Allow all standard crawlers
 User-agent: *
 Allow: /
 
-Explicitly welcome specific AI bots (just to be safe)
-
+# Explicitly welcome specific AI bots
 User-agent: Googlebot
 Allow: /
 
@@ -14,6 +12,5 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap location (Good for SEO - remove if you don't have a sitemap yet)
-
-Sitemap: https://www.google.com/search?q=https://www.roida.in/sitemap.xml
+# Sitemap location
+Sitemap: https://www.roida.in/sitemap.xml

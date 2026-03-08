@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import Markdown from "react-markdown";;
+import Markdown from "react-markdown";
+import { Routes, Route, useNavigate, useLocation, useParams, Navigate } from 'react-router-dom';
 import { 
   ArrowRight, 
   Menu, 
@@ -54,10 +55,34 @@ import {
 import logoImg from "./assets/RoidaPrimarylogo.png";
 import asjDesignerImg from "./assets/asjDesigner.png";
 
-
 // --- CONFIG ---
 const API_KEY = import.meta.env.VITE_PERPLEXITY_API_KEY;
-;
+
+// --- SHARED DATA ---
+const SERVICES_DATA = {
+  'media-production': { title: "Media Production", desc: "High-end video production, product shoots, motion graphics, and AI video generation." },
+  'marketing-ads': { title: "Marketing & Ads", desc: "Complete Marketing & Ads solutions including Social Media Marketing, Paid Ads (Meta/Google), Email Campaigns, Media Buying, Creative Strategy." },
+  'branding-design': { title: "Branding & Design", desc: "Complete Branding & Design solutions including Logo Design, Brand Identity Systems, Packaging, Print Collaterals, AI Concepts." },
+  'web-app-dev': { title: "Web & App Dev", desc: "Intuitive, modern, and responsive interfaces that users love to interact with on any device." },
+  'business-automation': { title: "Business Automation", desc: "Automate repetitive tasks, streamline operations, and ensure your business runs smoothly 24/7 without manual intervention." },
+  'ai-automation': { title: "AI & Automation", desc: "Custom chatbots, CRM automation, and predictive analytics to streamline your business." },
+  'content-creation': { title: "Content Creation", desc: "Complete Content Creation solutions including Ads Content, Script Writing, Blogs & Articles, Social Media Content, AI-Assisted Content." }
+};
+
+const PREMIUM_SYSTEMS_DATA = {
+  'revenue-recovery': { title: "Revenue Recovery Systems", desc: "Capture lost revenue from abandoned carts and inactive leads using automated, high-touch sequences." },
+  'activation-onboarding': { title: "Activation & Onboarding", desc: "Streamline the customer journey from first touch to first purchase with psychology-backed flows." },
+  'conversion-psychology': { title: "Conversion Psychology", desc: "Deep audit of user behavior to optimize copy, design, and flow for maximum conversion rates." },
+  'winback-reactivation': { title: "Winback & Reactivation", desc: "Bring dormant customers back to life with value-driven offers and personalized re-engagement." },
+  'pricing-optimization': { title: "Pricing Optimization", desc: "Data-backed pricing strategies to maximize margins without sacrificing conversion volume." },
+  'customer-success': { title: "Customer Success Auto", desc: "Automate post-purchase support and success milestones to reduce churn and boost satisfaction." },
+  'data-driven-funnel': { title: "Data-Driven Funnel Opt", desc: "Continuous A/B testing and funnel refinement based on real-time user data analysis." },
+  'upgrade-upsell': { title: "Upgrade & Upsell Auto", desc: "Smart logic to suggest relevant upgrades at the exact moment a customer is ready to buy more." },
+  'product-marketing': { title: "Product Marketing Systems", desc: "Go-to-market frameworks that position your product as the only logical solution." },
+  'retention-service': { title: "Retention-as-a-Service", desc: "A holistic system dedicated to keeping your existing customers happy, loyal, and paying." },
+  'clv-engineering': { title: "CLV Engineering", desc: "Strategic engineering of the customer lifecycle to maximize the total Lifetime Value (CLV)." },
+  'ai-personalization': { title: "AI-Based Personalization", desc: "Deploy AI to serve unique content and offers to every single visitor based on behavior." }
+};
 
 // --- CUSTOM HOOK FOR SCROLL REVEALS ---
 const useReveal = () => {
@@ -209,27 +234,50 @@ const GlobalStyles = () => (
 );
 
 // --- HELPER COMPONENTS ---
-function ServiceCard({ icon, title, desc, onClick }) { 
+function ServiceCard({ icon, title, desc, onClick }) {
+  const [showAction, setShowAction] = useState(false);
+
+  const handleToggle = () => {
+    if (window.innerWidth < 1024) {
+      setShowAction((s) => !s);
+      if (typeof onClick === "function") {
+        onClick();
+      }
+    }
+  };
+
   return (
-    <div className="bg-[#2a2a2a] p-10 rounded border border-white/5 hover:border-[#71CAC2]/50 transition-all group h-full hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl flex flex-col justify-between">
+    <div
+      onClick={handleToggle}
+      className="bg-[#2a2a2a] p-10 rounded border border-white/5 
+      hover:border-[#71CAC2]/50 transition-all group h-full 
+      hover:-translate-y-3 duration-500 shadow-lg hover:shadow-2xl
+      flex flex-col justify-between cursor-pointer"
+    >
       <div>
-        <div className="mb-8 p-5 bg-[#202020] rounded inline-flex group-hover:text-[#71CAC2] transition-colors duration-300 shadow-inner">
+        <div className="mb-8 p-5 bg-[#202020] rounded inline-flex 
+        group-hover:text-[#71CAC2] transition-colors duration-300 shadow-inner">
           {icon}
         </div>
-        <h3 className="text-2xl font-montserrat font-bold mb-4 text-white">{title}</h3>
-        <p className="text-gray-400 leading-relaxed text-base">
-          {desc}
-        </p>
+        <h3 className="text-2xl font-montserrat font-bold mb-4 text-white">
+          {title}
+        </h3>
+        <p className="text-gray-400 leading-relaxed text-base">{desc}</p>
       </div>
-      <div 
-        onClick={onClick} 
-        className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 cursor-pointer"
+
+      <div
+        onClick={onClick}
+        className={`mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest 
+        transition-all duration-500
+        ${showAction ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
+        lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0`}
       >
         LEARN MORE <ChevronRight size={16} className="ml-2" />
       </div>
     </div>
   );
 }
+
 
 function TeamCard({ name, role, desc, linkedin }) {
   return (
@@ -269,10 +317,15 @@ function TimelineItem({ year, title, desc }) {
 
 // --- PAGE COMPONENTS ---
 
-function PremiumSystemDetailPage({ service, onBack, navigate }) {
-  if (!service) return null;
+function PremiumSystemDetailPage({ onBack, navigate }) {
+  const { systemId } = useParams();
+  const service = PREMIUM_SYSTEMS_DATA[systemId];
 
-  // Determine visualization type based on title keywords
+  // If someone types a bad URL or system ID, redirect them safely back to premium services
+  if (!service) {
+    return <Navigate to="/premium-services" replace />;
+  }
+
   const isPricing = service.title.includes("Pricing");
   const isRevenue = service.title.includes("Revenue");
   const isWinback = service.title.includes("Winback") || service.title.includes("Reactivation");
@@ -341,7 +394,6 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
                   </div>
                 </>
               ) : isAI ? (
-                // --- NEW AI PERSONALIZATION CONTENT ---
                 <>
                   <div className="flex gap-4">
                     <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
@@ -582,7 +634,6 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
                   </div>
                 </>
               ) : (
-                // --- DEFAULT OR RETENTION-AS-A-SERVICE CONTENT ---
                 <>
                   <div className="flex gap-4">
                     <div className="w-12 h-12 rounded bg-[#1a1a1a] flex items-center justify-center text-[#71CAC2] shrink-0 border border-white/5">
@@ -630,17 +681,14 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
             
             {isCLV && (
               <div className="flex items-end gap-4 h-64 w-full max-w-sm px-8">
-                 {/* Bar 1 */}
                  <div className="w-1/3 bg-gray-700 h-1/3 rounded-t relative group flex justify-center">
                     <span className="absolute -top-6 text-xs text-gray-500">$100</span>
                     <span className="absolute bottom-2 text-[10px] text-gray-400">Acquisition</span>
                  </div>
-                 {/* Bar 2 */}
                  <div className="w-1/3 bg-gray-600 h-1/2 rounded-t relative group flex justify-center">
                     <span className="absolute -top-6 text-xs text-gray-500">$350</span>
                     <span className="absolute bottom-2 text-[10px] text-gray-400">Expansion</span>
                  </div>
-                 {/* Bar 3 */}
                  <div className="w-1/3 bg-[#71CAC2] h-full rounded-t relative group flex justify-center shadow-[0_0_20px_rgba(113,202,194,0.3)]">
                     <span className="absolute -top-6 text-sm font-bold text-[#71CAC2]">$1,200</span>
                     <span className="absolute bottom-2 text-[10px] text-[#202020] font-bold">Engineered CLV</span>
@@ -684,7 +732,6 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
 
             {isSuccess && (
               <div className="w-full max-w-xs bg-[#2a2a2a] border border-white/10 rounded-xl overflow-hidden shadow-2xl">
-                  {/* Header */}
                   <div className="bg-[#202020] p-4 border-b border-white/5 flex justify-between items-center">
                       <div className="flex items-center gap-2">
                           <div className="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
@@ -692,9 +739,7 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
                       </div>
                       <span className="text-[10px] text-gray-500">Just Now</span>
                   </div>
-                  {/* Body */}
                   <div className="p-6 flex flex-col gap-6">
-                      {/* Health Score */}
                       <div>
                           <div className="flex justify-between text-xs mb-2">
                               <span className="text-gray-400">Health Score</span>
@@ -705,7 +750,6 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
                           </div>
                       </div>
                       
-                      {/* Actions */}
                       <div className="space-y-3">
                           <div className="flex items-center gap-3 opacity-50">
                               <CheckCircle size={14} className="text-gray-500" />
@@ -803,25 +847,20 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
 
             {isActivation && (
               <div className="w-full max-w-sm flex flex-col gap-4">
-                {/* Step 1 */}
                 <div className="bg-[#2a2a2a] p-4 rounded-lg border border-white/5 flex items-center gap-4 opacity-50">
                    <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-xs">1</div>
                    <span className="text-gray-400 font-bold">Sign Up</span>
                 </div>
-                {/* Arrow */}
                 <div className="h-8 w-0.5 bg-gray-600 mx-auto"></div>
                 
-                {/* Step 2 - Active */}
                 <div className="bg-[#2a2a2a] p-4 rounded-lg border border-[#71CAC2] flex items-center gap-4 relative shadow-[0_0_20px_rgba(113,202,194,0.2)]">
                    <div className="w-8 h-8 rounded-full bg-[#71CAC2] flex items-center justify-center text-[#202020] font-bold text-xs animate-pulse">2</div>
                    <span className="text-white font-bold">First Victory</span>
                    <div className="absolute right-4 text-[#71CAC2]"><Zap size={16} fill="currentColor"/></div>
                 </div>
 
-                {/* Arrow */}
                 <div className="h-8 w-0.5 bg-gray-600 mx-auto"></div>
 
-                {/* Step 3 */}
                 <div className="bg-[#2a2a2a] p-4 rounded-lg border border-white/5 flex items-center gap-4 opacity-50">
                    <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-xs">3</div>
                    <span className="text-gray-400 font-bold">Habit Formed</span>
@@ -831,7 +870,6 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
 
             {isConversion && (
               <div className="w-full max-w-sm flex gap-6 items-end h-64">
-                 {/* Variant A */}
                  <div className="flex-1 flex flex-col items-center gap-2 opacity-50">
                     <div className="w-full bg-[#2a2a2a] rounded-lg h-32 border border-white/10 relative p-2 flex flex-col gap-2">
                         <div className="w-full h-2 bg-gray-600 rounded"></div>
@@ -842,10 +880,8 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
                     <div className="text-lg font-bold text-gray-500">1.2%</div>
                  </div>
 
-                 {/* VS Badge */}
                  <div className="text-gray-600 font-bold mb-12">VS</div>
 
-                 {/* Variant B */}
                  <div className="flex-1 flex flex-col items-center gap-2 relative">
                     <div className="absolute -top-12 bg-[#71CAC2] text-[#202020] text-[10px] font-bold px-2 py-1 rounded animate-bounce">WINNER</div>
                     <div className="w-full bg-[#2a2a2a] rounded-lg h-32 border border-[#71CAC2] relative p-2 flex flex-col gap-2 shadow-[0_0_20px_rgba(113,202,194,0.1)]">
@@ -861,7 +897,6 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
 
             {isWinback && (
               <div className="flex items-center justify-between w-full max-w-md px-4">
-                {/* Dormant State */}
                 <div className="flex flex-col items-center gap-2 opacity-50">
                   <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-gray-600 flex items-center justify-center relative">
                     <User size={32} className="text-gray-500" />
@@ -869,14 +904,12 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
                   <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Dormant</span>
                 </div>
 
-                {/* Flow Arrow with Message */}
                 <div className="flex-1 h-0.5 bg-gray-700 relative mx-4">
                    <div className="absolute top-1/2 left-0 -translate-y-1/2 bg-[#71CAC2] p-1.5 rounded-full shadow-[0_0_15px_rgba(113,202,194,0.5)] animate-move-right">
                       <Mail size={12} className="text-[#202020]" />
                    </div>
                 </div>
 
-                {/* Active State */}
                 <div className="flex flex-col items-center gap-2">
                   <div className="w-16 h-16 rounded-full bg-[#2a2a2a] border border-[#71CAC2] flex items-center justify-center relative shadow-[0_0_30px_rgba(113,202,194,0.2)]">
                     <User size={32} className="text-[#71CAC2]" />
@@ -910,13 +943,19 @@ function PremiumSystemDetailPage({ service, onBack, navigate }) {
   );
 }
 
-function ServiceDetailsPage({ service, onBack, navigate }) {
-  if (!service) return null;
+function ServiceDetailsPage({ onBack, navigate }) {
+  const { serviceId } = useParams();
+  const service = SERVICES_DATA[serviceId];
+
+  // If someone types a bad URL, redirect them safely back to work
+  if (!service) {
+    return <Navigate to="/work" replace />;
+  }
 
   const isMarketing = service.title === "Marketing & Ads";
   const isBranding = service.title === "Branding & Design";
   const isAppDev = service.title === "Web & App Dev";
-  const isAutomation = service.title === "Business Automation"; 
+  const isAutomation = service.title === "Business Automation" || service.title === "AI & Automation"; 
   const isMedia = service.title === "Media Production";
   const isContent = service.title === "Content Creation";
 
@@ -970,7 +1009,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
   return (
     <div className="min-h-screen bg-[#202020] py-24 px-6 animate-in fade-in slide-in-from-bottom-10 duration-700">
       <div className="max-w-6xl mx-auto">
-        {/* Back Button */}
         <button 
           onClick={onBack}
           className="group flex items-center gap-2 text-gray-400 hover:text-[#71CAC2] transition-colors mb-12 font-bold text-sm tracking-widest uppercase"
@@ -978,7 +1016,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
           <ChevronLeft size={20} className="group-hover:-translate-x-1 transition-transform" /> Back to Services
         </button>
 
-        {/* Header Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#2a2a2a] border border-white/10 text-[#71CAC2] text-xs font-bold uppercase tracking-widest mb-6">
@@ -1000,11 +1037,9 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
             </div>
           </div>
           
-          {/* CONDITIONAL MEDIA DISPLAY */}
           {isBranding ? (
             <div className="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl bg-[#151515] p-6 md:p-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                {/* LEFT: image area — keeps full image visible */}
                 <div className="flex items-center justify-center bg-[#202020] rounded-lg overflow-hidden">
                   <img
                     src={asjDesignerImg}
@@ -1013,7 +1048,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
                   />
                 </div>
 
-                {/* RIGHT: card content */}
                 <div className="flex flex-col justify-center">
                   <div className="flex items-center gap-4 mb-4">
                     <div className="w-14 h-14 rounded-full border border-white/20 overflow-hidden bg-[#333] flex-shrink-0">
@@ -1032,25 +1066,32 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
                   <h3 className="text-2xl font-montserrat font-bold text-white mb-3">Explore Our Design Work</h3>
 
                   <p className="text-gray-400 mb-6">
-                    Browse Aishwarya&apos;s curated Behance portfolio featuring brand identities, logos,
-                    and print media crafted for Roida clients.
+                    Browse Aishwarya’s curated portfolio across branding, identity systems, and digital design.
                   </p>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap gap-4 mt-2">
+                    <a
+                      href="http://aishwaryadesigns.framer.website/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 bg-[#71CAC2] text-[#202020] px-6 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-white transition-colors w-full sm:w-auto"
+                    >
+                      Framer Portfolio <ExternalLink size={14} />
+                    </a>
+
                     <a
                       href={behanceLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-white text-[#202020] px-5 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors"
+                      className="inline-flex items-center justify-center gap-2 bg-white text-[#202020] px-6 py-3 rounded-sm font-bold text-sm uppercase tracking-widest hover:bg-[#71CAC2] transition-colors w-full sm:w-auto"
                     >
-                      View Full Portfolio <ExternalLink size={14} />
+                      Behance Portfolio <ExternalLink size={14} />
                     </a>
                   </div>
                 </div>
               </div>
             </div>
           ) : isMedia ? (
-            // MEDIA PRODUCTION GALLERY
             <div className="grid grid-cols-2 gap-4 h-full">
               {mediaProjects.map((project, idx) => (
                 <div key={idx} className="relative rounded-xl overflow-hidden border border-white/10 group shadow-lg aspect-video bg-[#1a1a1a]">
@@ -1065,7 +1106,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
               ))}
             </div>
           ) : isContent ? (
-            // CONTENT CREATION GRID
             <div className="grid grid-cols-2 gap-4 h-full content-center">
               {contentPosts.map((post, idx) => (
                 <div key={idx} className="bg-[#2a2a2a] p-4 rounded-xl border border-white/5 hover:border-[#71CAC2]/50 transition-all group hover:-translate-y-1">
@@ -1097,7 +1137,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
               ))}
             </div>
           ) : isAppDev ? (
-            // APP DEV MOCKUPS
             <div className="grid grid-cols-3 gap-2 sm:gap-4 h-full items-center">
               <div className="relative group flex flex-col items-center">
                 <div className="relative w-full aspect-[9/19] border-[4px] border-gray-800 rounded-2xl overflow-hidden bg-[#f0f0f0] shadow-2xl transform group-hover:-translate-y-2 transition-transform duration-500">
@@ -1177,7 +1216,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
               </div>
             </div>
           ) : isAutomation ? (
-            // AUTOMATION VISUALIZATION
             <div className="relative rounded-xl overflow-hidden border border-white/10 group shadow-2xl aspect-video bg-[#151515] flex flex-col items-center justify-center p-8">
               <div className="w-full max-w-lg flex items-center justify-between relative z-10">
                 <div className="flex flex-col items-center gap-2">
@@ -1226,7 +1264,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
               </div>
             </div>
           ) : (
-            // DEFAULT VIDEO
             <div className="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl group bg-black aspect-video flex items-center justify-center">
               <video 
                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
@@ -1248,7 +1285,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
           )}
         </div>
 
-        {/* Details Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
           <div className="bg-[#252525] p-8 rounded border border-white/5">
             <div className="w-12 h-12 bg-[#2a2a2a] rounded flex items-center justify-center text-[#71CAC2] mb-6">
@@ -1293,7 +1329,6 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
           </div>
         </div>
 
-        {/* Features List */}
         <div className="bg-[#1a1a1a] p-10 md:p-16 rounded-xl border border-white/5">
           <h2 className="font-montserrat font-bold text-3xl mb-10 text-center">What's Included</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
@@ -1313,21 +1348,20 @@ function ServiceDetailsPage({ service, onBack, navigate }) {
   );
 }
 
-// --- NEW PAGE: PREMIUM SERVICES OVERVIEW ---
-function PremiumServicesPage({ viewPremiumService, onBack }) {
+function PremiumServicesPage({ navigate, onBack }) {
   const systems = [
-    { id: 1, title: "Revenue Recovery Systems", icon: <TrendingUp size={32}/>, desc: "Capture lost revenue from abandoned carts and inactive leads using automated, high-touch sequences." },
-    { id: 2, title: "Activation & Onboarding", icon: <Zap size={32}/>, desc: "Streamline the customer journey from first touch to first purchase with psychology-backed flows." },
-    { id: 3, title: "Conversion Psychology", icon: <Cpu size={32}/>, desc: "Deep audit of user behavior to optimize copy, design, and flow for maximum conversion rates." },
-    { id: 4, title: "Winback & Reactivation", icon: <Activity size={32}/>, desc: "Bring dormant customers back to life with value-driven offers and personalized re-engagement." },
-    { id: 5, title: "Pricing Optimization", icon: <TrendingUp size={32}/>, desc: "Data-backed pricing strategies to maximize margins without sacrificing conversion volume." },
-    { id: 6, title: "Customer Success Auto", icon: <User size={32}/>, desc: "Automate post-purchase support and success milestones to reduce churn and boost satisfaction." },
-    { id: 7, title: "Data-Driven Funnel Opt", icon: <Database size={32}/>, desc: "Continuous A/B testing and funnel refinement based on real-time user data analysis." },
-    { id: 8, title: "Upgrade & Upsell Auto", icon: <ArrowRight size={32}/>, desc: "Smart logic to suggest relevant upgrades at the exact moment a customer is ready to buy more." },
-    { id: 9, title: "Product Marketing Systems", icon: <Layout size={32}/>, desc: "Go-to-market frameworks that position your product as the only logical solution." },
-    { id: 10, title: "Retention-as-a-Service", icon: <Shield size={32}/>, desc: "A holistic system dedicated to keeping your existing customers happy, loyal, and paying." },
-    { id: 11, title: "CLV Engineering", icon: <CheckCircle size={32}/>, desc: "Strategic engineering of the customer lifecycle to maximize the total Lifetime Value (CLV)." },
-    { id: 12, title: "AI-Based Personalization", icon: <Cpu size={32}/>, desc: "Deploy AI to serve unique content and offers to every single visitor based on behavior." },
+    { id: 'revenue-recovery', title: "Revenue Recovery Systems", icon: <TrendingUp size={32}/>, desc: "Capture lost revenue from abandoned carts and inactive leads using automated, high-touch sequences." },
+    { id: 'activation-onboarding', title: "Activation & Onboarding", icon: <Zap size={32}/>, desc: "Streamline the customer journey from first touch to first purchase with psychology-backed flows." },
+    { id: 'conversion-psychology', title: "Conversion Psychology", icon: <Cpu size={32}/>, desc: "Deep audit of user behavior to optimize copy, design, and flow for maximum conversion rates." },
+    { id: 'winback-reactivation', title: "Winback & Reactivation", icon: <Activity size={32}/>, desc: "Bring dormant customers back to life with value-driven offers and personalized re-engagement." },
+    { id: 'pricing-optimization', title: "Pricing Optimization", icon: <TrendingUp size={32}/>, desc: "Data-backed pricing strategies to maximize margins without sacrificing conversion volume." },
+    { id: 'customer-success', title: "Customer Success Auto", icon: <User size={32}/>, desc: "Automate post-purchase support and success milestones to reduce churn and boost satisfaction." },
+    { id: 'data-driven-funnel', title: "Data-Driven Funnel Opt", icon: <Database size={32}/>, desc: "Continuous A/B testing and funnel refinement based on real-time user data analysis." },
+    { id: 'upgrade-upsell', title: "Upgrade & Upsell Auto", icon: <ArrowRight size={32}/>, desc: "Smart logic to suggest relevant upgrades at the exact moment a customer is ready to buy more." },
+    { id: 'product-marketing', title: "Product Marketing Systems", icon: <Layout size={32}/>, desc: "Go-to-market frameworks that position your product as the only logical solution." },
+    { id: 'retention-service', title: "Retention-as-a-Service", icon: <Shield size={32}/>, desc: "A holistic system dedicated to keeping your existing customers happy, loyal, and paying." },
+    { id: 'clv-engineering', title: "CLV Engineering", icon: <CheckCircle size={32}/>, desc: "Strategic engineering of the customer lifecycle to maximize the total Lifetime Value (CLV)." },
+    { id: 'ai-personalization', title: "AI-Based Personalization", icon: <Cpu size={32}/>, desc: "Deploy AI to serve unique content and offers to every single visitor based on behavior." },
   ];
 
   return (
@@ -1355,7 +1389,7 @@ function PremiumServicesPage({ viewPremiumService, onBack }) {
           {systems.map((sys, i) => (
             <Reveal key={sys.id} delay={i * 50}>
               <div 
-                onClick={() => viewPremiumService(sys)}
+                onClick={() => navigate(`/premium-services/${sys.id}`)}
                 className="bg-[#202020] p-8 rounded-xl border border-white/5 hover:border-[#71CAC2] group cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(113,202,194,0.1)] flex flex-col h-full"
               >
                 <div className="flex justify-between items-start mb-6">
@@ -1378,11 +1412,9 @@ function PremiumServicesPage({ viewPremiumService, onBack }) {
   );
 }
 
-// --- PAGES ---
-function HomePage({ navigate, viewService }) {
+function HomePage({ navigate }) {
   return (
     <>
-      {/* Hero Section */}
       <header className="relative py-24 md:py-36 px-6 overflow-hidden min-h-[90vh] flex items-center">
         <div className="absolute top-[-20%] right-[-10%] w-[60vw] h-[60vw] bg-[#71CAC2] rounded-full blur-[150px] opacity-5 pointer-events-none animate-pulse" style={{ animationDuration: '8s' }}></div>
         
@@ -1420,7 +1452,6 @@ function HomePage({ navigate, viewService }) {
         </div>
       </header>
 
-      {/* Marquee Clients (Infinite Scroll) */}
       <section className="py-10 bg-[#1a1a1a] border-y border-white/5 overflow-hidden">
         <div className="max-w-7xl mx-auto mb-6 px-6">
             <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Trusted By Industry Leaders</span>
@@ -1440,7 +1471,6 @@ function HomePage({ navigate, viewService }) {
         </div>
       </section>
 
-      {/* Who We Serve Section */}
       <section className="py-32 bg-[#202020]">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
@@ -1481,7 +1511,6 @@ function HomePage({ navigate, viewService }) {
         </div>
       </section>
 
-      {/* Services Preview - Staggered Grid */}
       <section className="py-32 px-6 bg-[#181818]">
         <div className="max-w-7xl mx-auto">
           <Reveal>
@@ -1497,7 +1526,7 @@ function HomePage({ navigate, viewService }) {
                   icon={<Video size={40} className="text-[#71CAC2]" />}
                   title="Media Production"
                   desc="High-end video production, product shoots, motion graphics, and AI video generation."
-                  onClick={() => viewService({ title: "Media Production", desc: "High-end video production, product shoots, motion graphics, and AI video generation." })}
+                  onClick={() => navigate('/work/media-production')}
                 />
               </Reveal>
               <Reveal delay={300} className="h-full">
@@ -1505,7 +1534,7 @@ function HomePage({ navigate, viewService }) {
                   icon={<Cpu size={40} className="text-[#71CAC2]" />}
                   title="AI & Automation"
                   desc="Custom chatbots, CRM automation, and predictive analytics to streamline your business."
-                  onClick={() => viewService({ title: "AI & Automation", desc: "Custom chatbots, CRM automation, and predictive analytics to streamline your business." })}
+                  onClick={() => navigate('/work/ai-automation')}
                 />
               </Reveal>
               <Reveal delay={500} className="h-full">
@@ -1513,7 +1542,7 @@ function HomePage({ navigate, viewService }) {
                   icon={<Layout size={40} className="text-[#71CAC2]" />}
                   title="Web & App Dev"
                   desc="Intuitive, modern, and responsive interfaces that users love to interact with on any device."
-                  onClick={() => viewService({ title: "Web & App Dev", desc: "Intuitive, modern, and responsive interfaces that users love to interact with on any device." })}
+                  onClick={() => navigate('/work/web-app-dev')}
                 />
               </Reveal>
           </div>
@@ -1529,7 +1558,6 @@ function HomePage({ navigate, viewService }) {
   );
 }
 
-// --- ABOUT PAGE ---
 function AboutPage() {
   const team = [
     { 
@@ -1544,6 +1572,12 @@ function AboutPage() {
       desc: "Drives technological operations and performance marketing strategies.", 
       linkedin: "https://in.linkedin.com/in/rohant-pawar" 
     },
+     { 
+      name: "Deoprakash Pawar", 
+      role: "Senior Business Consultant", 
+      desc: "Provides expert guidance on strategic planning, operational efficiency, and scalable business models.", 
+      linkedin: "https://www.linkedin.com/in/deoprakash-pawar-629314132/" 
+    },
     { 
       name: "Aishwarya Joshi", 
       role: "Senior Graphic Designer", 
@@ -1555,13 +1589,36 @@ function AboutPage() {
       role: "Senior UI/UX Designer", 
       desc: "Ensures every digital touchpoint is intuitive, modern, and user-centric.", 
       linkedin: "https://in.linkedin.com/in/sakshi-sakure-48b16b24b" 
+    },
+    { 
+      name: "Tanmay Patil", 
+      role: "Software Developer", 
+      desc: "Architects robust software solutions that power scalable digital ecosystems.", 
+      linkedin: "https://www.linkedin.com/in/tanmay-patil-b504622b8?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
+    },
+    { 
+      name: "Maithili Pawar", 
+      role: "Jr. Graphic Designer", 
+      desc: "Supports brand aesthetics with fresh, creative visual content.", 
+      linkedin: "https://www.linkedin.com/in/maithili-pawar-b670892ab?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
+    },
+    { 
+      name: "Raunak Raj", 
+      role: "Functionality Tester", 
+      desc: "Guarantees flawless functionality and user experience through rigorous testing.", 
+      linkedin: "https://www.linkedin.com/in/raunak-raj-087b02315?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
+    },
+    { 
+      name: "Anushka Bhanarkar", 
+      role: "CRM", 
+      desc: "Builds lasting client relationships and ensures seamless project delivery.", 
+      linkedin: "https://www.linkedin.com/in/anushka-bhanarkar-a55b4b304?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" 
     }
   ];
 
   return (
     <div className="py-24 px-6 bg-[#202020]">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
         <Reveal>
           <div className="text-center max-w-3xl mx-auto mb-24">
             <h1 className="font-montserrat font-bold text-4xl md:text-6xl mb-8">
@@ -1574,7 +1631,6 @@ function AboutPage() {
           </div>
         </Reveal>
 
-        {/* Team Grid – no TeamCard, just inline cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-32">
           {team.map((member, i) => (
             <Reveal key={member.name} delay={i * 150}>
@@ -1604,10 +1660,8 @@ function AboutPage() {
           ))}
         </div>
 
-        {/* Philosophy Block */}
         <Reveal>
           <div className="bg-[#1a1a1a] p-12 rounded-lg border border-white/5 flex flex-col md:flex-row gap-16 items-center shadow-2xl hover:shadow-[0_0_40px_rgba(113,202,194,0.1)] transition-shadow duration-500">
-            {/* Left – Text */}
             <div className="md:w-1/2">
               <h2 className="font-montserrat font-bold text-3xl mb-8">
                 Our Philosophy
@@ -1644,7 +1698,6 @@ function AboutPage() {
               </div>
             </div>
 
-            {/* Right – Visual */}
             <div className="md:w-1/2 relative h-80 w-full bg-[#202020] rounded flex items-center justify-center border border-[#71CAC2]/30 overflow-hidden group">
               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80')] bg-cover bg-center opacity-20 group-hover:opacity-30 group-hover:scale-110 transition-all duration-700"></div>
               <h3 className="relative font-montserrat font-bold text-5xl text-white mix-blend-overlay">
@@ -1696,29 +1749,35 @@ function StoryPage() {
   );
 }
 
-function WorkPage({ viewService, navigate }) {
+function WorkPage({ navigate }) {
   const services = [
     {
+      id: 'media-production',
       category: "Media Production",
       items: ["Video Production", "AI Video Generation", "Product Shoots", "Promo Films", "Motion Graphics"]
     },
     {
+      id: 'marketing-ads',
       category: "Marketing & Ads",
       items: ["Social Media Marketing", "Paid Ads (Meta/Google)", "Email Campaigns", "Media Buying", "Creative Strategy"]
     },
     {
+      id: 'branding-design',
       category: "Branding & Design",
       items: ["Logo Design", "Brand Identity Systems", "Packaging", "Print Collaterals", "AI Concepts"]
     },
     {
+      id: 'web-app-dev',
       category: "Web & App Dev",
       items: ["Frontend/Backend", "E-Commerce Sites", "Landing Pages", "API Integration", "Full Deployment"]
     },
     {
+      id: 'business-automation',
       category: "Business Automation",
       items: ["CRM Automation", "WhatsApp/Email Bots", "Lead Nurture Sequences", "Chatbot Automation", "Sales Pipeline"]
     },
     {
+      id: 'content-creation',
       category: "Content Creation",
       items: ["Ads Content", "Script Writing", "Blogs & Articles", "Social Media Content", "AI-Assisted Content"]
     }
@@ -1741,7 +1800,6 @@ function WorkPage({ viewService, navigate }) {
           </p>
         </Reveal>
 
-        {/* Main Services Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-32">
           {services.map((service, index) => (
             <Reveal key={index} delay={index * 100}>
@@ -1756,9 +1814,8 @@ function WorkPage({ viewService, navigate }) {
                     ))}
                   </ul>
                 </div>
-                {/* LEARN MORE BUTTON - Clickable */}
                 <div 
-                  onClick={() => viewService({ title: service.category, desc: `Complete ${service.category} solutions including ${service.items.join(', ')}.` })}
+                  onClick={() => navigate(`/work/${service.id}`)}
                   className="mt-8 flex items-center text-[#71CAC2] font-bold text-xs tracking-widest opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 cursor-pointer"
                 >
                   LEARN MORE <ChevronRight size={16} className="ml-2" />
@@ -1768,12 +1825,10 @@ function WorkPage({ viewService, navigate }) {
           ))}
         </div>
 
-        {/* Advanced Systems Section */}
         <Reveal>
           <div className="bg-gradient-to-br from-[#202020] to-[#101010] border border-[#71CAC2]/30 rounded-xl p-8 md:p-16 relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 bg-[#71CAC2] text-[#202020] text-xs font-bold px-6 py-3 rounded-bl-xl uppercase tracking-widest z-10">Premium Growth</div>
             
-            {/* Background Texture */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-[#71CAC2]/10 via-transparent to-transparent pointer-events-none"></div>
 
             <h2 className="font-montserrat font-bold text-3xl md:text-4xl text-white mb-4 relative z-10">Advanced Growth & Revenue Systems</h2>
@@ -1849,7 +1904,6 @@ function ClientsPage() {
           <h1 className="font-montserrat font-bold text-4xl md:text-6xl text-center mb-24">Our Partners</h1>
         </Reveal>
         
-        {/* Technology Section */}
         <div className="mb-24">
           <Reveal>
             <h3 className="text-[#71CAC2] font-bold uppercase tracking-widest mb-8 border-b border-white/10 pb-4">Technology Partners</h3>
@@ -1859,7 +1913,6 @@ function ClientsPage() {
           </div>
         </div>
 
-        {/* Industrial Section */}
         <div className="mb-24">
           <Reveal>
             <h3 className="text-[#71CAC2] font-bold uppercase tracking-widest mb-8 border-b border-white/10 pb-4">Industrial Partners</h3>
@@ -1869,7 +1922,6 @@ function ClientsPage() {
           </div>
         </div>
 
-        {/* Medical Section */}
         <div className="mb-24">
            <Reveal>
             <h3 className="text-[#71CAC2] font-bold uppercase tracking-widest mb-8 border-b border-white/10 pb-4">Medical & Healthcare Partners</h3>
@@ -1895,7 +1947,6 @@ function AiChatPage() {
 
   const chatContainerRef = useRef(null);
 
-  // Auto-scroll
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop =
@@ -1996,7 +2047,6 @@ RULES FOR EVERY RESPONSE:
   return (
     <div className="pt-4 pb-4 px-4 sm:px-6 h-[calc(100vh-6rem)] flex flex-col animate-in fade-in duration-700">
       <div className="max-w-6xl mx-auto w-full flex-grow flex flex-col h-full">
-        {/* Header */}
         <div className="text-center mb-6 shrink-0">
           <h1 className="font-montserrat font-bold text-3xl md:text-5xl mb-2">
             ROIDA AI
@@ -2006,7 +2056,6 @@ RULES FOR EVERY RESPONSE:
           </p>
         </div>
 
-        {/* Chat */}
         <div
           ref={chatContainerRef}
           className="flex-1 bg-[#252525] rounded-t-xl border border-white/10 p-4 sm:p-6 overflow-y-auto flex flex-col gap-6 shadow-2xl min-h-0"
@@ -2042,7 +2091,6 @@ RULES FOR EVERY RESPONSE:
           )}
         </div>
 
-        {/* Input */}
         <div className="bg-[#1a1a1a] p-4 border border-t-0 border-white/10 rounded-b-xl flex gap-3 shrink-0">
           <input
             value={input}
@@ -2061,7 +2109,6 @@ RULES FOR EVERY RESPONSE:
           </button>
         </div>
 
-        {/* Pills */}
         <div className="mt-4 flex overflow-x-auto gap-3 justify-center shrink-0">
           {["Brand Strategy", "Ad Copy Gen", "Funnel Diagnosis", "Market Trends"].map(
             (tag) => (
@@ -2088,7 +2135,7 @@ function ContactPage() {
     email: '',
     message: ''
   });
-  const [status, setStatus] = useState(null); // 'loading', 'success', 'error'
+  const [status, setStatus] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -2207,7 +2254,6 @@ function ContactPage() {
                 onSubmit={handleSubmit}
                 className="space-y-8 relative"
               >
-                {/* Required for Netlify Forms */}
                 <input type="hidden" name="form-name" value="contact" />
                 <p className="hidden">
                   <label>
@@ -2324,40 +2370,32 @@ function ContactPage() {
 
 // --- MAIN APP ---
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [selectedService, setSelectedService] = useState(null); 
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Scroll to top and close mobile menu when the URL changes
   useEffect(() => {
     window.scrollTo(0, 0);
     setIsMobileMenuOpen(false);
-  }, [currentPage]);
+  }, [location.pathname]);
 
-  // Helper to open the hidden service details page
-  const viewService = (serviceData) => {
-    setSelectedService(serviceData);
-    setCurrentPage('service-details');
-  };
-
-  const viewPremiumService = (serviceData) => {
-    setSelectedService(serviceData);
-    setCurrentPage('premium-details');
-  };
-
-  const renderPage = () => {
-    switch(currentPage) {
-      case 'home': return <HomePage navigate={setCurrentPage} viewService={viewService} />;
-      case 'about': return <AboutPage />;
-      case 'story': return <StoryPage />;
-      case 'work': return <WorkPage viewService={viewService} navigate={setCurrentPage} />;
-      case 'clients': return <ClientsPage />;
-      case 'roida-ai': return <AiChatPage />;
-      case 'contact': return <ContactPage />;
-      case 'service-details': return <ServiceDetailsPage service={selectedService} onBack={() => setCurrentPage('work')} navigate={setCurrentPage} />;
-      case 'premium-services': return <PremiumServicesPage viewPremiumService={viewPremiumService} onBack={() => setCurrentPage('work')} />;
-      case 'premium-details': return <PremiumSystemDetailPage service={selectedService} onBack={() => setCurrentPage('premium-services')} navigate={setCurrentPage} />;
-      default: return <HomePage navigate={setCurrentPage} viewService={viewService} />;
+  // Unified navigation helper
+  const handleNavigate = (path) => {
+    if (path === 'home') {
+      navigate('/');
+    } else if (path.startsWith('/')) {
+      navigate(path); // Let the router handle absolute paths like '/work/media-production' directly
+    } else {
+      navigate(`/${path}`);
     }
+  };
+
+  // Helper to figure out the active link for the Navbar based on the URL
+  const isActive = (path) => {
+    if (path === 'home' && location.pathname === '/') return true;
+    if (location.pathname.startsWith(`/${path}`)) return true; // Keeps the link active if inside a subpage
+    return false;
   };
 
   return (
@@ -2369,7 +2407,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
           <div 
             className="flex items-center gap-3 cursor-pointer group" 
-            onClick={() => setCurrentPage('home')}
+            onClick={() => handleNavigate('home')}
           >
             <img 
               src={logoImg} 
@@ -2379,18 +2417,21 @@ export default function App() {
           </div>
 
           <div className="hidden lg:flex items-center gap-8">
-            {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI'].map((item) => (
-              <button
-                key={item}
-                onClick={() => setCurrentPage(item.toLowerCase().replace(' ', '-'))}
-                className={`text-xs font-bold uppercase tracking-widest hover:text-[#71CAC2] transition-colors relative group ${currentPage === item.toLowerCase().replace(' ', '-') ? 'text-[#71CAC2]' : 'text-gray-300'}`}
-              >
-                {item}
-                <span className="absolute -bottom-2 left-0 w-0 h-0.5 bg-[#71CAC2] transition-all duration-300 group-hover:w-full"></span>
-              </button>
-            ))}
+            {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI'].map((item) => {
+              const path = item.toLowerCase().replace(' ', '-');
+              return (
+                <button
+                  key={item}
+                  onClick={() => handleNavigate(path)}
+                  className={`text-xs font-bold uppercase tracking-widest hover:text-[#71CAC2] transition-colors relative group ${isActive(path) ? 'text-[#71CAC2]' : 'text-gray-300'}`}
+                >
+                  {item}
+                  <span className={`absolute -bottom-2 left-0 h-0.5 bg-[#71CAC2] transition-all duration-300 ${isActive(path) ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+                </button>
+              );
+            })}
             <button 
-              onClick={() => setCurrentPage('contact')}
+              onClick={() => handleNavigate('contact')}
               className="bg-[#71CAC2] text-[#202020] px-6 py-3 rounded-sm font-bold text-xs uppercase tracking-widest hover:bg-white transition-all shadow-lg shadow-[#71CAC2]/20 hover:shadow-white/20 transform hover:-translate-y-1"
             >
               Start Growth
@@ -2417,10 +2458,7 @@ export default function App() {
             {['Home', 'About', 'Story', 'Work', 'Clients', 'ROIDA AI', 'Contact'].map((item, idx) => (
               <button
                 key={item}
-                onClick={() => {
-                    setCurrentPage(item.toLowerCase().replace(' ', '-'));
-                    setIsMobileMenuOpen(false);
-                }}
+                onClick={() => handleNavigate(item.toLowerCase().replace(' ', '-'))}
                 className="text-3xl font-montserrat font-bold text-left hover:text-[#71CAC2] transition-all transform hover:translate-x-4"
                 style={{ transitionDelay: `${idx * 50}ms` }}
               >
@@ -2432,11 +2470,23 @@ export default function App() {
       )}
 
       <main className="flex-grow">
-        {renderPage()}
+        {/* React Router Routes */}
+        <Routes>
+          <Route path="/" element={<HomePage navigate={handleNavigate} />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/story" element={<StoryPage />} />
+          <Route path="/work" element={<WorkPage navigate={handleNavigate} />} />
+          <Route path="/clients" element={<ClientsPage />} />
+          <Route path="/roida-ai" element={<AiChatPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/work/:serviceId" element={<ServiceDetailsPage onBack={() => handleNavigate('work')} navigate={handleNavigate} />} />
+          <Route path="/premium-services" element={<PremiumServicesPage navigate={handleNavigate} onBack={() => handleNavigate('work')} />} />
+          <Route path="/premium-services/:systemId" element={<PremiumSystemDetailPage onBack={() => handleNavigate('premium-services')} navigate={handleNavigate} />} />
+        </Routes>
       </main>
 
       {/* Footer (Visible on all pages except AI Chat) */}
-      {currentPage !== 'roida-ai' && (
+      {location.pathname !== '/roida-ai' && (
         <footer className="bg-[#151515] border-t border-white/10 pt-20 pb-10">
           <Reveal>
             <div className="max-w-7xl mx-auto px-6">
@@ -2459,8 +2509,6 @@ export default function App() {
 
                   {/* SOCIAL ICONS */}
                   <div className="flex gap-4 mt-4">
-
-                    {/* LinkedIn */}
                     <a 
                       href="https://linkedin.com/company/roida-media"
                       target="_blank"
@@ -2469,8 +2517,6 @@ export default function App() {
                     >
                       <Linkedin size={18}/>
                     </a>
-
-                    {/* Instagram */}
                     <a 
                       href="https://www.instagram.com/roidamedia/"
                       target="_blank"
@@ -2479,8 +2525,6 @@ export default function App() {
                     >
                       <Instagram size={18}/>
                     </a>
-
-                    {/* Whatsapp */}
                     <a 
                       href="https://wa.me/918080261608?text=Hi,%20can%20you%20provide%20more%20details?"
                       target="_blank"
@@ -2489,15 +2533,12 @@ export default function App() {
                     >
                       <MessageCircle size={18}/>
                     </a>
-
-                    {/* Email */}
                     <a 
                       href="mailto:enquiry@roida.in"
                       className="p-2 bg-[#2a2a2a] rounded hover:bg-[#71CAC2] hover:text-[#202020] transition-all"
                     >
                       <Mail size={18}/>
                     </a>
-
                   </div>
                 </div>
 
@@ -2505,9 +2546,9 @@ export default function App() {
                 <div>
                   <h4 className="font-montserrat font-bold text-white mb-6">Company</h4>
                   <ul className="space-y-3 text-gray-400 text-sm">
-                    <li onClick={() => setCurrentPage('about')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Leadership</li>
-                    <li onClick={() => setCurrentPage('story')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Story</li>
-                    <li onClick={() => setCurrentPage('clients')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Partners</li>
+                    <li onClick={() => handleNavigate('about')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Leadership</li>
+                    <li onClick={() => handleNavigate('story')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Our Story</li>
+                    <li onClick={() => handleNavigate('clients')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Partners</li>
                   </ul>
                 </div>
 
@@ -2515,17 +2556,16 @@ export default function App() {
                 <div>
                   <h4 className="font-montserrat font-bold text-white mb-6">Services</h4>
                   <ul className="space-y-3 text-gray-400 text-sm">
-                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Advanced Growth Systems</li>
-                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">AI Automation</li>
-                    <li onClick={() => setCurrentPage('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Media Production</li>
+                    <li onClick={() => handleNavigate('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Advanced Growth Systems</li>
+                    <li onClick={() => handleNavigate('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">AI Automation</li>
+                    <li onClick={() => handleNavigate('work')} className="cursor-pointer hover:text-[#71CAC2] transition-colors">Media Production</li>
                   </ul>
                 </div>
-
               </div>
 
               {/* Bottom Credits */}
               <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 font-montserrat">
-                <p>&copy; 2025 Roida Media. All Rights Reserved.</p>
+                <p>&copy; 2026 Roida Media. All Rights Reserved.</p>
                 <p className="mt-2 md:mt-0">Designed & Engineered in Pune, India.</p>
               </div>
 
@@ -2535,4 +2575,4 @@ export default function App() {
       )}
     </div>
   );
-}
+} 

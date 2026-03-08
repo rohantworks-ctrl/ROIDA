@@ -3,3 +3,8 @@
   # It tells Netlify: "Run the build command, then serve the 'dist' folder"
   command = "npm run build"
   publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
