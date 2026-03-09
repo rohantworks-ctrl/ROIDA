@@ -56,7 +56,7 @@ import logoImg from "./assets/RoidaPrimarylogo.png";
 import asjDesignerImg from "./assets/asjDesigner.png";
 
 // --- CONFIG ---
-const API_KEY = import.meta.env.VITE_PERPLEXITY_API_KEY;
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 // --- SHARED DATA ---
 const SERVICES_DATA = {
@@ -1973,21 +1973,27 @@ function AiChatPage() {
     setIsLoading(true);
 
     try {
+      // 1. Format history exactly how Gemini expects it
+      const formattedHistory = newChatHistory
+        .filter((msg, index) => !(index === 0 && msg.type === "bot")) // Remove the initial fake greeting
+        .map((m) => ({
+          role: m.type === "user" ? "user" : "model",
+          parts: [{ text: m.text }],
+        }));
+
+      // 2. Call the Gemini 2.5 Flash model API
       const response = await fetch(
-        "https://api.perplexity.ai/chat/completions",
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${API_KEY}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: "sonar",
-            messages: [
-              {
-                role: "system",
-                content: `
-You are ROIDA AI, a premium branding and growth assistant.
+            // System instructions are passed separately in Gemini
+            systemInstruction: {
+              parts: [{
+                text: `You are ROIDA AI, a premium branding and growth assistant.
 
 RULES FOR EVERY RESPONSE:
 - Start with a short bold title
@@ -2002,23 +2008,10 @@ RULES FOR EVERY RESPONSE:
 - Keep responses concise and scannable
 - DO NOT use markdown headings like #, ##, ###
 - DO NOT include citations, references, or sources
-- Avoid long paragraphs
-                `.trim(),
-              },
-
-              ...newChatHistory
-                .filter(
-                  (msg, index) => !(index === 0 && msg.type === "bot")
-                )
-                .map((m) => ({
-                  role: m.type === "user" ? "user" : "assistant",
-                  content: m.text,
-                }))
-                .filter((msg, index, arr) => {
-                  if (index === 0) return true;
-                  return msg.role !== arr[index - 1].role;
-                }),
-            ],
+- Avoid long paragraphs`
+              }]
+            },
+            contents: formattedHistory,
           }),
         }
       );
@@ -2030,10 +2023,12 @@ RULES FOR EVERY RESPONSE:
 
       const data = await response.json();
 
-      if (data?.choices?.length > 0) {
+      // 3. Extract the response from Gemini's specific JSON structure
+      if (data?.candidates && data.candidates.length > 0) {
+        const botResponseText = data.candidates[0].content.parts[0].text;
         setChat((prev) => [
           ...prev,
-          { type: "bot", text: data.choices[0].message.content },
+          { type: "bot", text: botResponseText },
         ]);
       } else {
         throw new Error("Invalid API response format");
@@ -2051,7 +2046,7 @@ RULES FOR EVERY RESPONSE:
       setIsLoading(false);
     }
   };
-
+  
   return (
     <div className="pt-4 pb-4 px-4 sm:px-6 h-[calc(100vh-6rem)] flex flex-col animate-in fade-in duration-700">
       <div className="max-w-6xl mx-auto w-full flex-grow flex flex-col h-full">
