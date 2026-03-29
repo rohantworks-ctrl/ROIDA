@@ -329,6 +329,76 @@ function TimelineItem({ year, title, desc }) {
   );
 }
 
+// --- NEW COMPONENT: In-App Browser Warning ---
+const InAppBrowserWarning = () => {
+  const [showWarning, setShowWarning] = useState(false);
+  const [isAndroidOS, setIsAndroidOS] = useState(false);
+
+  useEffect(() => {
+    // Grab the user agent string
+    const ua = navigator.userAgent || navigator.vendor || window.opera;
+    
+    // Check if the browser is Instagram
+    const isInstagram = (ua.indexOf('Instagram') > -1);
+    const isAndroid = (ua.indexOf('Android') > -1);
+
+    if (isInstagram) {
+      setIsAndroidOS(isAndroid);
+      
+      // Attempt to auto-redirect Android users immediately
+      if (isAndroid) {
+        window.location.href = "intent://www.roida.in/roida-ai#Intent;scheme=https;package=com.android.chrome;end";
+      }
+      
+      // Show the overlay (For iOS, and as a fallback if Android auto-redirect gets blocked)
+      setShowWarning(true);
+      document.body.style.overflow = 'hidden'; 
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, []);
+
+  const handleAndroidForceOpen = () => {
+    // Explicitly fire the intent on button click to bypass Instagram blockers
+    window.location.href = "intent://www.roida.in/roida-ai#Intent;scheme=https;package=com.android.chrome;end";
+  };
+
+  if (!showWarning) return null;
+
+  return (
+    <div className="fixed inset-0 w-screen h-screen bg-[#f4f6f8] z-[999999] flex justify-center text-center font-sans">
+      <div className="bg-white p-8 mt-16 mx-5 rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.1)] h-fit max-w-md border border-gray-200">
+        <h2 className="text-2xl font-bold text-gray-800 mt-0 mb-4">Action Required 🌐</h2>
+        <p className="text-gray-600 text-base leading-relaxed mb-6">
+          Instagram's browser doesn't support all our AI features. For the best experience, please open this page in your system browser.
+        </p>
+
+        {/* ANDROID ONLY BUTTON */}
+        {isAndroidOS ? (
+          <div className="mb-6 border-b border-gray-100 pb-6">
+            <button 
+              onClick={handleAndroidForceOpen}
+              className="w-full bg-[#71CAC2] text-[#202020] font-bold text-sm uppercase tracking-widest py-4 rounded shadow-lg hover:bg-[#5bb8b0] transition-colors"
+            >
+              Open in Google Chrome
+            </button>
+            <p className="text-xs text-gray-400 mt-3">If the button doesn't work, tap the <strong>⋮</strong> menu in the top right and select "Open in Chrome".</p>
+          </div>
+        ) : null}
+
+        {/* UNIVERSAL INSTRUCTIONS (Mainly for iOS) */}
+        <p className="text-gray-800 text-lg">
+          Tap the <strong><span className="font-black text-2xl tracking-widest">{isAndroidOS ? '⋮' : '⋯'}</span></strong> in the top right corner and choose:<br/><br/>
+          <strong>"Open in system browser"</strong>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+
 // --- PAGE COMPONENTS ---
 
 function PremiumSystemDetailPage({ onBack, navigate }) {
@@ -1873,6 +1943,8 @@ function ClientsPage() {
   ];
   const industrialPartners = [
     { name: "SGF Fab Industries", url: "https://www.sgffab.com/" },
+    { name: "WSP Cranes & Components", url: "https://www.wspcranes.com/index.html" },
+    { name: "Malgudi Cranes", url: "https://malgudicranes.com/" },
     { name: "E-Cranes / Excellent Handling", url: "https://www.ecranes.in/" },
     { name: "Rotex Engineers", url: "https://www.rotexengineers.co.in/" },
     { name: "Leonidas Cranes", url: "https://leonidascranes.com/" },
@@ -2049,6 +2121,10 @@ RULES FOR EVERY RESPONSE:
   
   return (
     <div className="pt-4 pb-4 px-4 sm:px-6 h-[calc(100vh-6rem)] flex flex-col animate-in fade-in duration-700">
+      
+      {/* INJECTED WARNING COMPONENT */}
+      <InAppBrowserWarning />
+
       <div className="max-w-6xl mx-auto w-full flex-grow flex flex-col h-full">
         <div className="text-center mb-6 shrink-0">
           <h1 className="font-montserrat font-bold text-3xl md:text-5xl mb-2">
